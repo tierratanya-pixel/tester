@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тренажер до атестації</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4f46e5"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><style>:root{--bg:#f4f6fb;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e7eb;--ok:#16a34a;--okbg:#dcfce7;--bad:#dc2626;--badbg:#fee2e2;--warn:#d97706;--acc:#4f46e5;--accbg:#eef2ff}
+body[data-s=history]{--acc:#b45309;--accbg:#fef3c7}
+body[data-s=english]{--acc:#1d4ed8;--accbg:#dbeafe}
+body[data-s=chem]{--acc:#047857;--accbg:#d1fae5}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--acc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0;flex:1}
+header button{background:rgba(255,255,255,.2);color:#fff;border:0;border-radius:8px;padding:6px 12px;font-size:15px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.subj{cursor:pointer;text-align:center;padding:26px 14px;border:3px solid transparent;transition:.15s}
+.subj:hover{transform:translateY(-2px);border-color:var(--c)}
+.subj .ic{font-size:52px}
+.subj h2{margin:6px 0 2px}
+.mut{color:var(--mut);font-size:15px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:17px;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--accbg);color:var(--acc)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.topic{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topic:last-child{border:0}
+.topic .nm{flex:1;min-width:180px;font-weight:600}
+.dot{width:14px;height:14px;border-radius:50%;background:#d1d5db;flex:none}
+.dot.g{background:var(--ok)}.dot.y{background:#f59e0b}.dot.r{background:var(--bad)}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:.3s}
+.q{font-size:20px;font-weight:600;margin:8px 0 14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:11px 14px;margin:8px 0;font-size:17px;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+input.txt,select{width:100%;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+input.txt:focus,select:focus{outline:0;border-color:var(--acc)}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:8px 0}
+.fb{border-radius:12px;padding:12px 14px;margin:14px 0}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.lesson{background:var(--accbg);border-radius:12px;padding:14px;margin-top:10px}
+.lesson h3{margin:0 0 8px;color:var(--acc)}
+.lesson table{border-collapse:collapse;width:100%}
+.lesson td,.lesson th{border-bottom:1px solid rgba(0,0,0,.08);padding:5px 8px;text-align:left}
+.tl{position:relative;margin:10px 0 4px 10px;padding-left:18px;border-left:3px solid var(--acc)}
+.tl .it{position:relative;margin-bottom:12px;background:#fff;border-radius:10px;padding:8px 12px}
+.tl .it:before{content:"";position:absolute;left:-28px;top:14px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:3px solid var(--accbg)}
+.tl .y{font-weight:700;color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border-radius:20px;padding:4px 12px;border:1px solid var(--line);font-size:15px}
+.box2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.box2>div{background:#fff;border-radius:10px;padding:10px 12px}
+.say{border:0;background:none;cursor:pointer;font-size:18px}
+.big{font-size:44px;font-weight:700;text-align:center}
+.res{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;background:var(--accbg);color:var(--acc);border-radius:6px;padding:1px 8px;margin-bottom:4px}
+code,.f{font-family:Consolas,monospace;background:rgba(0,0,0,.06);border-radius:5px;padding:0 5px}
+.hint{color:var(--mut);font-size:15px;margin-top:-6px;margin-bottom:8px}
+svg text{font-family:inherit}
+</style></head>
+<body><header><button id="back" style="display:none">← Назад</button><h1 id="title">🎓 Тренажер до атестації</h1></header>
+<main id="app"></main>
+<script>/* ===== Рушій тестера ===== */
+const SUBJECTS = {};          // заповнюється в data-*.js
+const VIS = {};               // інтерактивні візуалізації
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n);
+
+/* Конструктори питань */
+const C = (q, o, a, e, extra) => Object.assign({ t: 'c', q, o, a, e }, extra);   // вибір; a — індекс правильної
+const I = (q, a, e, extra) => Object.assign({ t: 'i', q, a: [].concat(a), e }, extra); // впиши відповідь
+const M = (q, pairs, e) => ({ t: 'm', q, pairs, e });                              // зіставлення
+
+/* Збереження */
+const KEY = 'tester_v1';
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } };
+const topicStat = (s, t) => ((store[s] || {})[t] || []);
+const topicPct = (s, t) => { const h = topicStat(s, t).slice(-10); return h.length ? Math.round(100 * h.reduce((a, b) => a + b, 0) / h.length) : null; };
+const record = (s, t, ok) => { (store[s] = store[s] || {}); (store[s][t] = store[s][t] || []).push(ok ? 1 : 0); store[s][t] = store[s][t].slice(-30); save(); };
+const level = p => p === null ? '' : p >= 80 ? 'g' : p >= 50 ? 'y' : 'r';
+
+/* Озвучення англійських слів */
+function say(txt) {
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.speak(u); } catch (e) { }
+}
+window.say = say;
+
+/* Навігація */
+const app = $('#app'), title = $('#title'), back = $('#back');
+let backFn = null;
+back.onclick = () => backFn && backFn();
+function setBack(fn) { backFn = fn; back.style.display = fn ? '' : 'none'; }
+
+function home() {
+  document.body.removeAttribute('data-s'); title.textContent = '🎓 Тренажер до атестації'; setBack(null);
+  app.innerHTML = `<p class="mut">Обери предмет. Предмети окремі: тести й теми не змішуються.</p><div class="grid" id="sg"></div>
+  <p class="mut" style="margin-top:24px"><button class="btn sec" id="rst">Скинути весь прогрес</button></p>`;
+  for (const [id, s] of Object.entries(SUBJECTS)) {
+    const ps = s.topics.map(t => topicPct(id, t.id)).filter(p => p !== null);
+    const avg = ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null;
+    const d = document.createElement('div'); d.className = 'card subj'; d.style.setProperty('--c', s.color);
+    d.innerHTML = `<div class="ic">${s.icon}</div><h2>${s.name}</h2><div class="mut">${s.topics.length} тем · ${s.topics.reduce((n, t) => n + t.qs.length, 0)} питань</div>
+    <div style="margin-top:10px" class="mut">${avg === null ? 'Ще не проходили' : 'Засвоєно: ' + avg + '%'}</div>`;
+    d.onclick = () => subject(id); $('#sg').appendChild(d);
+  }
+  $('#rst').onclick = () => { if (confirm('Видалити весь прогрес по всіх предметах?')) { store = {}; save(); home(); } };
+}
+
+function subject(id) {
+  const s = SUBJECTS[id]; document.body.dataset.s = id; title.textContent = s.icon + ' ' + s.name; setBack(home);
+  const weak = s.topics.filter(t => { const p = topicPct(id, t.id); return p !== null && p < 80; });
+  app.innerHTML = `<div class="card"><div class="row">
+    <button class="btn" id="diag">🧭 Діагностика (дізнатись, що знаю)</button>
+    <button class="btn sec" id="weak" ${weak.length ? '' : 'disabled'}>🔁 Повторити слабкі теми${weak.length ? ' (' + weak.length + ')' : ''}</button></div>
+    <p class="mut" style="margin-bottom:0">Кольори: <span class="dot g" style="display:inline-block"></span> ≥80% · <span class="dot y" style="display:inline-block"></span> 50–79% · <span class="dot r" style="display:inline-block"></span> &lt;50%. Рахуються останні 10 відповідей по темі.</p></div>
+    <div class="card" id="tl"></div>`;
+  s.topics.forEach(t => {
+    const p = topicPct(id, t.id); const r = document.createElement('div'); r.className = 'topic';
+    r.innerHTML = `<span class="dot ${level(p)}"></span><span class="nm">${esc(t.title)}<div class="mut" style="font-weight:400">${p === null ? 'ще не перевірено' : p + '%'} · ${t.qs.length} питань</div></span>
+      <button class="btn sec" data-a="learn">📖 Вчити</button><button class="btn" data-a="test">✏️ Тест</button>`;
+    r.querySelector('[data-a=learn]').onclick = () => lessonPage(id, t.id);
+    r.querySelector('[data-a=test]').onclick = () => startQuiz(id, 'Тест: ' + t.title, sample(tag(s, t, t.qs), 10), () => subject(id));
+    $('#tl').appendChild(r);
+  });
+  $('#diag').onclick = () => startQuiz(id, 'Діагностика', shuffle(s.topics.flatMap(t => sample(tag(s, t, t.qs), t.diag || 3))), () => subject(id));
+  $('#weak').onclick = () => startQuiz(id, 'Слабкі теми', shuffle(weak.flatMap(t => sample(tag(s, t, t.qs), 5))), () => subject(id));
+}
+const tag = (s, t, qs) => qs.map(q => Object.assign({}, q, { topic: t.id }));
+
+function renderLesson(s, t) {
+  const box = document.createElement('div'); box.className = 'lesson';
+  box.innerHTML = `<h3>📖 ${esc(t.title)}</h3>` + t.lesson;
+  box.querySelectorAll('[data-vis]').forEach(el => VIS[el.dataset.vis] && VIS[el.dataset.vis](el));
+  return box;
+}
+function lessonPage(id, tid) {
+  const s = SUBJECTS[id], t = s.topics.find(x => x.id === tid); setBack(() => subject(id));
+  app.innerHTML = ''; const c = document.createElement('div'); c.className = 'card'; c.appendChild(renderLesson(s, t));
+  const b = document.createElement('div'); b.className = 'row'; b.style.marginTop = '14px';
+  b.innerHTML = '<button class="btn">✏️ Перевірити себе</button>'; b.firstChild.onclick = () => startQuiz(id, 'Тест: ' + t.title, sample(tag(s, t, t.qs), 10), () => subject(id));
+  c.appendChild(b); app.appendChild(c);
+}
+
+/* ===== Тест ===== */
+const norm = (s, cs) => { s = String(s).replace(/[’‘`ʼ]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, ''); return cs ? s : s.toLowerCase(); };
+
+function startQuiz(sid, label, list, exit) {
+  const s = SUBJECTS[sid]; document.body.dataset.s = sid; setBack(() => { if (confirm('Вийти з тесту? Прогрес цієї спроби не збережеться повністю.')) exit(); });
+  if (!list.length) { alert('Немає питань'); return exit(); }
+  const Q = { queue: list.slice(), i: 0, total: list.length, first: new Set(), res: {} };
+  title.textContent = s.icon + ' ' + label;
+  function show() {
+    if (Q.i >= Q.queue.length) return finish();
+    const q = Q.queue[Q.i], t = s.topics.find(x => x.id === q.topic); let done = false;
+    app.innerHTML = `<div class="bar"><i style="width:${Math.round(100 * Q.i / Q.queue.length)}%"></i></div>
+      <div class="card" style="margin-top:12px"><span class="tag">${esc(t.title)}</span> <span class="mut">питання ${Q.i + 1} з ${Q.queue.length}</span>
+      <div class="q">${esc(q.q)} ${q.say ? `<button class="say" onclick="say('${q.say.replace(/'/g, "\\'")}')" title="Прослухати">🔊</button>` : ''}</div>
+      ${q.hint ? `<div class="hint">${esc(q.hint)}</div>` : ''}<div id="ans"></div><div id="fb"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="chk">Перевірити</button></div></div>`;
+    const ans = $('#ans'), chk = $('#chk'); let get;
+    if (q.t === 'c') {
+      const order = shuffle(q.o.map((txt, idx) => ({ txt, idx }))); let sel = null;
+      order.forEach(o => { const b = document.createElement('button'); b.className = 'opt'; b.textContent = o.txt; b.onclick = () => { if (done) return; sel = o.idx; ans.querySelectorAll('.opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }; b._o = o; ans.appendChild(b); });
+      get = () => sel === null ? null : { ok: sel === q.a, mark() { ans.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (b._o.idx === q.a) b.classList.add('ok'); else if (b._o.idx === sel) b.classList.add('no'); }); }, show: q.o[q.a] };
+    } else if (q.t === 'i') {
+      ans.innerHTML = '<input class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Впиши відповідь">'; const inp = $('input', ans); setTimeout(() => inp.focus(), 50);
+      inp.onkeydown = e => { if (e.key === 'Enter') chk.click(); };
+      get = () => { const v = norm(inp.value, q.cs); if (!v) return null; const ok = q.a.some(a => norm(a, q.cs) === v); return { ok, mark() { inp.disabled = true; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; }, show: q.a[0] }; };
+    } else {
+      const right = shuffle(q.pairs.map(p => p[1])); const sels = [];
+      q.pairs.forEach(p => { const r = document.createElement('div'); r.className = 'mrow'; r.innerHTML = `<div>${esc(p[0])}</div>`; const se = document.createElement('select'); se.innerHTML = '<option value="">— обери —</option>' + right.map(x => `<option>${esc(x)}</option>`).join(''); r.appendChild(se); ans.appendChild(r); sels.push(se); });
+      get = () => { if (sels.some(x => !x.value)) return null; let ok = true; sels.forEach((se, i) => { const g = se.value === q.pairs[i][1]; if (!g) ok = false; se.disabled = true; se.style.borderColor = g ? 'var(--ok)' : 'var(--bad)'; }); return { ok, mark() { }, show: q.pairs.map(p => p[0] + ' → ' + p[1]).join('; ') }; };
+    }
+    chk.onclick = () => {
+      if (done) { Q.i++; return show(); }
+      const r = get(); if (!r) { chk.textContent = 'Спочатку дай відповідь'; setTimeout(() => chk.textContent = 'Перевірити', 1200); return; }
+      done = true; r.mark(); const fb = $('#fb');
+      const key = q.topic + '|' + q.q; const firstTime = !Q.first.has(key);
+      if (firstTime) { Q.first.add(key); record(sid, q.topic, r.ok); (Q.res[q.topic] = Q.res[q.topic] || []).push(r.ok ? 1 : 0); }
+      if (r.ok) fb.innerHTML = `<div class="fb ok"><b>✅ Правильно!</b>${q.e ? '<div>' + q.e + '</div>' : ''}</div>`;
+      else {
+        fb.innerHTML = `<div class="fb no"><b>❌ Не зовсім.</b> Правильно: <b>${esc(r.show)}</b>${q.e ? '<div style="margin-top:6px">' + q.e + '</div>' : ''}
+          <div class="row" style="margin-top:10px"><button class="btn sec" id="tl2">📖 Розповісти тему</button></div><div id="les"></div></div>`;
+        $('#tl2').onclick = () => { const l = $('#les'); if (l.firstChild) { l.innerHTML = ''; return; } l.appendChild(renderLesson(s, t)); l.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+        if (!q._again) Q.queue.splice(Math.min(Q.i + 4, Q.queue.length), 0, Object.assign({}, q, { _again: true }));
+      }
+      chk.textContent = Q.i + 1 >= Q.queue.length ? 'Завершити' : 'Далі →'; chk.focus();
+    };
+  }
+  function finish() {
+    setBack(exit); const rows = s.topics.filter(t => Q.res[t.id]);
+    const all = rows.flatMap(t => Q.res[t.id]), pct = Math.round(100 * all.reduce((a, b) => a + b, 0) / (all.length || 1));
+    app.innerHTML = `<div class="card"><div class="big">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '💪'} ${pct}%</div>
+      <p style="text-align:center" class="mut">${all.reduce((a, b) => a + b, 0)} з ${all.length} відповідей правильно з першої спроби</p>
+      <div id="rs"></div><div class="row" style="margin-top:14px"><button class="btn" id="ok">До списку тем</button></div></div>`;
+    rows.forEach(t => { const r = Q.res[t.id], p = Math.round(100 * r.reduce((a, b) => a + b, 0) / r.length); const d = document.createElement('div'); d.className = 'res';
+      d.innerHTML = `<span><span class="dot ${level(p)}" style="display:inline-block"></span> ${esc(t.title)}</span><span>${p}% ${p < 80 ? '<button class="btn sec" style="padding:4px 10px;font-size:14px">📖 Вчити</button>' : ''}</span>`;
+      const b = d.querySelector('button'); if (b) b.onclick = () => lessonPage(sid, t.id); $('#rs').appendChild(d); });
+    $('#ok').onclick = exit;
+  }
+  show();
+}
+
+/* ===== Історія України, 7 клас (за презентацією вчителя) ===== */
+const tl = items => '<div class="tl">' + items.map(i => `<div class="it"><span class="y">${i[0]}</span> — <b>${i[1]}</b>${i[2] ? '<div class="mut">' + i[2] + '</div>' : ''}</div>`).join('') + '</div>';
+
+VIS.principalities = el => {
+  const P = [['Волинське', 20, 60, 70, 60, '#7c3aed'], ['Галицьке', 10, 130, 90, 60, '#a16207'], ['Київське', 100, 70, 100, 70, '#16a34a'], ['Чернігівське', 210, 30, 110, 60, '#a78bfa'], ['Переяславське', 210, 100, 110, 60, '#f59e0b']];
+  el.innerHTML = '<svg viewBox="0 0 340 210" style="width:100%;max-width:460px;background:#334155;border-radius:12px">' +
+    P.map(p => `<rect x="${p[1]}" y="${p[2]}" width="${p[3]}" height="${p[4]}" rx="14" fill="${p[5]}" opacity=".92"/><text x="${p[1] + p[3] / 2}" y="${p[2] + p[4] / 2 + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${p[0]}</text>`).join('') +
+    '<text x="170" y="195" text-anchor="middle" fill="#fcd34d" font-size="14" font-weight="700">П\'ять основних князівств (схема)</text></svg>';
+};
+
+SUBJECTS.history = {
+  name: 'Історія України', icon: '🏰', color: '#b45309',
+  topics: [
+    {
+      id: 'slavs', title: 'Східні слов\'яни та їх розселення',
+      lesson: `<ul><li>За «Повістю минулих літ» на території України жили <b>східнослов'янські племінні союзи</b>.</li>
+      <li>За віросповіданням були <b>язичниками</b>; жили в <b>землянках або напівземлянках</b>.</li>
+      <li>Верхівка: <b>князь</b> — вождь племені, <b>дружина</b> — воїни, <b>бояри</b> — знать.</li>
+      <li><b>Велике розселення слов'янства</b> — розселення слов'янських племен із їхньої ймовірної прабатьківщини між <b>Дніпром і Віслою</b> на сусідні землі у <b>V–VII ст.</b></li>
+      <li>Легенда про засновників Києва: <b>Кий, Щек, Хорив та сестра Либідь</b>. Кий — легендарний засновник Києва. На місці Києва жили племена <b>полян</b>.</li></ul>`,
+      qs: [
+        C('Хто, за «Повістю минулих літ», жив на території України?', ['Східнослов\'янські племінні союзи', 'Кочові половці', 'Грецькі колоністи', 'Варяги'], 0, 'Це східнослов\'янські племінні союзи.'),
+        C('Яке віросповідання мали давні слов\'яни?', ['Язичництво', 'Християнство', 'Іслам', 'Іудаїзм'], 0, 'Слов\'яни були язичниками. Християнство прийшло пізніше, при Володимирі Великому (988 р.).'),
+        C('Де жили східні слов\'яни?', ['У землянках або напівземлянках', 'У кам\'яних замках', 'У наметах із шкір', 'У дворах-палацах'], 0),
+        C('Хто такі бояри?', ['Знать, панівна верхівка', 'Воїни князя', 'Вождь племені', 'Прості селяни'], 0, 'Князь — вождь племені, дружина — воїни, бояри — знать.'),
+        C('Що таке Велике розселення слов\'янства?', ['Розселення слов\'ян із прабатьківщини між Дніпром і Віслою у V–VII ст.', 'Похід князя Олега на Візантію', 'Об\'єднання племен навколо Києва', 'Прийняття християнства'], 0),
+        C('Між якими ріками була ймовірна прабатьківщина слов\'ян?', ['Дніпро і Вісла', 'Дунай і Рейн', 'Дон і Волга', 'Дністер і Південний Буг'], 0),
+        C('Хто є легендарним засновником Києва?', ['Кий', 'Олег', 'Ігор', 'Аскольд'], 0, 'Кий, Щек, Хорив та їхня сестра Либідь.'),
+        C('Яке плем\'я жило на місці сучасного Києва?', ['Поляни', 'Древляни', 'Уличі', 'Сіверяни'], 0),
+        I('Назви сестру Кия, Щека і Хорива.', ['Либідь'], 'Кий, Щек, Хорив та сестра Либідь.'),
+        M('Зістав поняття та значення', [['князь', 'вождь племені'], ['дружина', 'воїни'], ['бояри', 'знать']], 'Це складові панівної верхівки.')
+      ]
+    },
+    {
+      id: 'prereq', title: 'Передумови виникнення Русі-України',
+      lesson: `<p>Чотири групи передумов виникнення держави Русь-Україна:</p><div class="box2">
+      <div><b>Географічні</b><br>Вигідне розташування Києва на перетині торговельних шляхів.</div>
+      <div><b>Економічні</b><br>Розвиток господарства, міст. Подніпров'я — центр східних слов'ян.</div>
+      <div><b>Внутрішньополітичні</b><br>Розшарування суспільства. Потреба в державній владі для управління.</div>
+      <div><b>Зовнішньополітичні</b><br>Боротьба зі степовими кочовиками потребувала об'єднання військових сил.</div></div>`,
+      qs: [
+        C('Яка передумова належить до географічних?', ['Вигідне розташування Києва на перетині торгових шляхів', 'Розшарування суспільства', 'Боротьба зі степовиками', 'Розвиток міст'], 0),
+        C('«Розвиток господарства, міст; Подніпров\'я — центр східних слов\'ян» — це передумови…', ['Економічні', 'Географічні', 'Зовнішньополітичні', 'Релігійні'], 0),
+        C('«Розшарування суспільства, потреба в державній владі» — це передумови…', ['Внутрішньополітичні', 'Економічні', 'Географічні', 'Зовнішньополітичні'], 0),
+        C('Яка передумова зовнішньополітична?', ['Боротьба зі степовими кочовиками потребувала об\'єднання військових сил', 'Розвиток ремесел', 'Розташування Києва на торгових шляхах', 'Розшарування суспільства'], 0),
+        M('Зістав тип передумови та приклад', [['Географічні', 'Київ на перетині торговельних шляхів'], ['Економічні', 'Розвиток господарства і міст'], ['Внутрішньополітичні', 'Розшарування суспільства'], ['Зовнішньополітичні', 'Боротьба зі степовими кочовиками']], 'Чотири групи передумов: географічні, економічні, внутрішньо- та зовнішньополітичні.')
+      ]
+    },
+    {
+      id: 'princes', title: 'Перші князі: Аскольд, Олег, Ігор, Ольга, Святослав',
+      lesson: tl([
+        ['860–882', 'Аскольд', '860 р. — похід на Візантію та перший торговельний договір із нею. Імовірно мав брата Діра. Убитий Олегом.'],
+        ['882–912', 'Олег Віщий', 'Убив Аскольда, захопив Київ: «Хай буде се мати городам руським». Походи на Візантію 907 і 911 — вигідний договір. Заснував нові міста й фортеці. За легендою, смерть від коня → прізвисько Віщий.'],
+        ['912–945', 'Ігор', '941 р. — руські кораблі знищені «грецьким вогнем». 944 р. — невигідний договір із Візантією. Убитий древлянами під час повстання проти повторного збору данини.'],
+        ['945–964', 'Ольга', 'Придушила повстання древлян. Податкова реформа: погости (адмінцентр збору данини), уроки (обсяг податків), устави (порядок збору). Мирний похід до Візантії — охрестилась.'],
+        ['964–972', 'Святослав', 'Прибічник язичництва. 964 р. — розгром Волзької Булгарії та Хозарського каганату. 971 р. — невдалий похід на Візантію. Загинув від рук печенігів, найнятих Візантією.']
+      ]),
+      qs: [
+        C('Хто першим із князів уклав торговельний договір із Візантією (860 р.)?', ['Аскольд', 'Олег', 'Ігор', 'Святослав'], 0),
+        C('Хто вбив Аскольда і захопив Київ?', ['Олег', 'Ігор', 'Святослав', 'Ярослав'], 0),
+        C('Яке прізвисько мав князь Олег і чому?', ['Віщий — за легендою, смерть від коня', 'Мудрий — за закони', 'Великий — за походи', 'Хоробрий — за перемоги'], 0),
+        C('Яку фразу сказав Олег, завоювавши Київ?', ['«Хай буде се мати городам руським»', '«Іду на ви»', '«Хочу на вас іти»', '«Не погубляй города»'], 0),
+        C('У якому році було два походи Олега на Візантію?', ['907 та 911', '941 та 944', '860 та 882', '988 та 1016'], 0, 'Результат — вигідний торговельний договір.'),
+        C('Що сталося з руськими кораблями у 941 р.?', ['Їх знищили «грецьким вогнем»', 'Вони взяли Константинополь', 'Вони втекли до Києва без бою', 'Їх подарували Візантії'], 0),
+        C('Який договір із Візантією уклав Ігор у 944 р.?', ['Невигідний', 'Вигідний', 'Військовий союз', 'Договір про хрещення'], 0),
+        C('Як загинув князь Ігор?', ['Його вбили древляни під час повстання проти збору данини', 'Загинув від рук печенігів', 'Помер від укусу змії', 'Загинув у битві при Альті'], 0),
+        C('Що ввела княгиня Ольга під час податкової реформи?', ['Погости, уроки, устави', 'Срібники та златники', 'Руську правду', 'Віче'], 0, 'Погост — адмінцентр збору данини, урок — обсяг податків, устави — порядок збору.'),
+        C('Що означає «урок» у реформі Ольги?', ['Обсяг податків', 'Адміністративний центр збору данини', 'Порядок збору данини', 'Князівська дружина'], 0),
+        C('Що означає «погост» у реформі Ольги?', ['Адміністративний центр для збору данини', 'Обсяг податків', 'Порядок збору данини', 'Місце поховання'], 0),
+        C('Який князь був прибічником язичництва і розгромив Хозарський каганат?', ['Святослав', 'Володимир', 'Ярослав', 'Мономах'], 0),
+        C('Хто, за презентацією, вбив князя Святослава?', ['Печеніги, найняті Візантією', 'Древляни', 'Половці', 'Хозари'], 0),
+        I('Як називали вогонь, який знищив руські кораблі у 941 р.? (два слова: …  вогонь)', ['грецький вогонь', 'грецьким вогнем'], 'Це «грецький вогонь».', { hint: 'Відповідь: прикметник + вогонь' }),
+        M('Зістав князя та період правління', [['Аскольд', '860–882'], ['Олег Віщий', '882–912'], ['Ігор', '912–945'], ['Ольга', '945–964'], ['Святослав', '964–972']], 'Перші князі за порядком: Аскольд → Олег → Ігор → Ольга → Святослав.')
+      ]
+    },
+    {
+      id: 'volodymyr', title: 'Володимир Великий (980–1015)',
+      lesson: tl([['980–1015', 'Володимир Великий', 'Став князем унаслідок міжусобної боротьби з братами.'],
+      ['', 'Військові походи', 'До сусідніх держав, підкорив східнослов\'янські племена.'],
+      ['', 'Фінансова реформа', 'Почав випускати срібники та златники (власні монети).'],
+      ['988', 'Хрещення Русі', 'Прийняв християнство і запровадив його як державну релігію.']]) +
+        `<p><b>Наслідки хрещення:</b></p><ul><li>розширення рівноправних зв'язків Русі з європейськими державами;</li><li>почали будувати кам'яні храми, розвивати освіту та писемність;</li><li>об'єднання різних племен та зміцнення влади київського князя.</li></ul>`,
+      qs: [
+        C('У якому році Володимир Великий прийняв християнство?', ['988', '860', '1016', '1097'], 0),
+        C('Які роки правління Володимира Великого?', ['980–1015', '945–964', '1019–1054', '1113–1125'], 0),
+        C('Що почав випускати Володимир у ході фінансової реформи?', ['Срібники та златники', 'Гривні та куни', 'Талери', 'Папірові гроші'], 0),
+        C('Який наслідок хрещення Русі?', ['Розширення зв\'язків з європейськими державами', 'Знищення Візантії', 'Кінець торгівлі', 'Поділ Русі на 5 князівств'], 0),
+        C('Що почали будувати після хрещення?', ['Кам\'яні храми', 'Дерев\'яні тини', 'Тільки землянки', 'Піраміди'], 0),
+        C('Як Володимир став князем?', ['У міжусобній боротьбі з братами', 'За заповітом Святослава', 'Обрала його віче без боротьби', 'Завоював Візантію'], 0),
+        I('Яку релігію Володимир запровадив як державну? (одне слово)', ['християнство'], 'Хрещення Русі — 988 р.'),
+        M('Зістав подію та рік', [['Хрещення Русі', '988'], ['Початок правління Володимира', '980'], ['Кінець правління Володимира', '1015']], '')
+      ]
+    },
+    {
+      id: 'yaroslav', title: 'Ярослав Мудрий (1019–1054)',
+      lesson: tl([['1016', '«Руська правда»', 'Перший збірник писаних законів.'],
+      ['1019–1054', 'Ярослав Мудрий', 'Став князем унаслідок боротьби з братами. До 1036 р. правив разом із братом Мстиславом (двовладдя).'],
+      ['1036', 'Розгром печенігів', ''],
+      ['', 'Дипломатія', 'Вів шлюбну дипломатію — прозвисько «тесть Європи».']]) +
+        `<p><b>Культура за Ярослава:</b> зведено Софійський собор і Золоті ворота; засновано Києво-Печерський монастир; створено першу бібліотеку (до наших днів не збереглася).</p>`,
+      qs: [
+        C('Яким збірником законів ознаменувалось правління Ярослава Мудрого?', ['«Руська правда»', '«Повість минулих літ»', '«Правда Ярославичів»', '«Слово о полку Ігоревім»'], 0),
+        C('Коли було розгромлено печенігів?', ['1036 р.', '1016 р.', '1068 р.', '971 р.'], 0),
+        C('Чому Ярослава називають «тестем Європи»?', ['Через шлюбну дипломатію', 'Через походи на Європу', 'Через торгівлю', 'Через хрещення'], 0),
+        C('Хто правив разом з Ярославом до 1036 р.?', ['Брат Мстислав', 'Брат Святополк', 'Син Ізяслав', 'Дядько Олег'], 0),
+        C('Що було зведено за Ярослава Мудрого?', ['Софійський собор і Золоті ворота', 'Десятинна церква', 'Михайлівський собор', 'Чернігівський замок'], 0),
+        C('Який монастир засновано за Ярослава Мудрого?', ['Києво-Печерський', 'Почаївський', 'Свято-Успенський', 'Видубицький'], 0),
+        C('Які роки правління Ярослава Мудрого?', ['1019–1054', '980–1015', '1113–1125', '945–964'], 0),
+        I('Як називається перший збірник писаних законів Русі? (два слова)', ['руська правда'], 'Укладений 1016 р.'),
+        M('Зістав подію та рік', [['Руська правда', '1016'], ['Розгром печенігів', '1036'], ['Початок правління', '1019'], ['Кінець правління', '1054']], '')
+      ]
+    },
+    {
+      id: 'yaroslavychi', title: 'Ярославичі та Любецький з\'їзд',
+      lesson: tl([['1054–1073', 'Тріумвірат Ярославичів', 'Ізяслав, Святослав і Всеволод правили спільно. Міжусобиці призвели до громадянської війни.'],
+      ['1068', 'Битва на річці Альта', 'Поразка руського війська.'],
+      ['1072', '«Правда Ярославичів»', 'Оновлений збірник законів.'],
+      ['1073–1093', 'Боротьба за київський престол', 'Між Ярославичами.'],
+      ['1097', 'Любецький з\'їзд', 'Ініціював Володимир Мономах.']]) +
+        `<p><b>Причини з'їзду:</b> припинити міжусобну боротьбу проти зовнішнього ворога (половців); потреба врегулювати міжкнязівські суперечки; визначити шляхи престолонаслідування.</p>
+      <p><b>Домовились:</b> припинити міжусобиці й об'єднатися для боротьби з половцями; новий принцип спадкування престолу — <b>вотчинний</b> (кожен володіє землею батька).</p>`,
+      qs: [
+        C('Хто входив у тріумвірат Ярославичів?', ['Ізяслав, Святослав, Всеволод', 'Олег, Ігор, Святослав', 'Мстислав, Мономах, Ярослав', 'Аскольд, Дір, Олег'], 0),
+        C('У якому році відбулась битва на річці Альта?', ['1068', '1036', '1097', '941'], 0),
+        C('Яким був результат битви на Альті?', ['Поразка руського війська', 'Перемога над печенігами', 'Хрещення Русі', 'Захоплення Візантії'], 0),
+        C('Який збірник законів з\'явився у 1072 р.?', ['«Правда Ярославичів»', '«Руська правда»', '«Повість минулих літ»', '«Устави Ольги»'], 0),
+        C('Хто ініціював Любецький з\'їзд?', ['Володимир Мономах', 'Ярослав Мудрий', 'Святослав', 'Мстислав Великий'], 0),
+        C('Коли відбувся Любецький з\'їзд?', ['1097 р.', '1068 р.', '988 р.', '1132 р.'], 0),
+        C('Проти якого зовнішнього ворога мали об\'єднатися князі на Любецькому з\'їзді?', ['Половців', 'Печенігів', 'Візантії', 'Хозар'], 0),
+        C('Який принцип спадкування престолу затвердили в Любечі?', ['Вотчинний', 'Старшинства', 'За вибором віче', 'Заповіт'], 0),
+        I('Як називається новий принцип спадкування, затверджений у Любечі? (одне слово)', ['вотчинний', 'вотчина'], 'Кожен князь залишав землю у володінні своєї династії (вотчина).'),
+        M('Зістав подію та рік', [['Битва на Альті', '1068'], ['Правда Ярославичів', '1072'], ['Любецький з\'їзд', '1097']], '')
+      ]
+    },
+    {
+      id: 'monomakh', title: 'Мономах, Мстислав і роздробленість',
+      lesson: tl([['1113–1125', 'Володимир Мономах', 'Успішно боровся з половцями. Відновив централізовану одноосібну владу Русі. Видав доповнення до «Руської правди».'],
+      ['1125–1132', 'Мстислав Великий', 'Зберіг єдність Русі. Успішно відбивав напади половців. Останній одноосібний правитель. Підтримував династичні зв\'язки з Норвегією, Данією, Візантією та Угорщиною.'],
+      ['після 1132', 'Роздробленість', 'На українських землях сформувалось 5 основних князівств.']]) +
+        '<p><b>П\'ять князівств:</b> Київське, Чернігівське, Переяславське, Волинське, Галицьке.</p><div data-vis="principalities"></div>',
+      qs: [
+        C('Які роки правління Володимира Мономаха?', ['1113–1125', '1125–1132', '1054–1073', '980–1015'], 0),
+        C('Хто був останнім одноосібним правителем єдиної Русі?', ['Мстислав Великий', 'Володимир Мономах', 'Ярослав Мудрий', 'Святослав'], 0),
+        C('Скільки основних князівств сформувалося на українських землях після смерті останнього князя?', ['5', '3', '7', '10'], 0),
+        C('Яке з названих князівств НЕ належить до основних п\'яти?', ['Новгородське', 'Київське', 'Галицьке', 'Волинське'], 0),
+        C('Що зробив Мономах із «Руською правдою»?', ['Видав доповнення', 'Спалив її', 'Скасував', 'Переклав латиною'], 0),
+        C('З ким боровся Мономах?', ['З половцями', 'З візантійцями', 'З варягами', 'З хозарами'], 0),
+        I('Назви одне з п\'яти князівств, що починається на «Пере…»', ['переяславське'], 'Київське, Чернігівське, Переяславське, Волинське, Галицьке.'),
+        M('Зістав правителя та рік', [['Мономах', '1113–1125'], ['Мстислав Великий', '1125–1132']], 'Мстислав — син Мономаха, останній одноосібний правитель.')
+      ]
+    },
+    {
+      id: 'culture', title: 'Культура, господарство, торгівля',
+      lesson: `<ul><li><b>Храми:</b> Десятинна церква — перший кам'яний храм (реконструкція); Софійський собор; Золоті ворота; Спасо-Преображенський собор у Чернігові; Михайлівський Золотоверхий собор.</li>
+      <li>Запровадження християнства сприяло розвитку освіти, архітектури, іконопису.</li>
+      <li><b>Ремесла:</b> металообробка (залізо, цінні метали), обробка шкіри та дерева.</li>
+      <li><b>Будматеріали:</b> дерево, камінь, плінфа (тонка обпалена цегла).</li>
+      <li><b>Торгові шляхи:</b> «Із варяг у греки», залізний шлях, соляний шлях.</li></ul>`,
+      qs: [
+        C('Яка церква була першим кам\'яним храмом Русі?', ['Десятинна церква', 'Софійський собор', 'Михайлівський собор', 'Спасо-Преображенський собор'], 0),
+        C('Що таке плінфа?', ['Тонка обпалена цегла', 'Вид розпису по стінах', 'Князівський плащ', 'Зброя'], 0),
+        C('Який шлях був головним торговельним шляхом Русі?', ['«Із варяг у греки»', '«Шовковий шлях»', '«Бурштиновий шлях» до Індії', '«Чумацький шлях» до Криму'], 0),
+        C('Де розташований Спасо-Преображенський собор?', ['У Чернігові', 'У Києві', 'У Львові', 'У Переяславі'], 0),
+        C('Які будівельні матеріали були основними?', ['Дерево, камінь, плінфа', 'Бетон і скло', 'Тільки глина', 'Мармур'], 0),
+        C('Що було основним ремеслом?', ['Металообробка, обробка шкіри та дерева', 'Виробництво паперу', 'Друкарство', 'Склоробство лише'], 0),
+        I('Як називається тонка обпалена цегла, якою будували храми? (одне слово)', ['плінфа'], ''),
+        M('Зістав пам\'ятку та місто', [['Спасо-Преображенський собор', 'Чернігів'], ['Михайлівський Золотоверхий собор', 'Київ'], ['Золоті ворота', 'Київ']], '')
+      ]
+    },
+    {
+      id: 'terms', title: 'Терміни: полюддя, бояри, фреска, каган, віче, данина, уділ',
+      lesson: `<table><tr><th>Термін</th><th>Значення</th></tr>
+      <tr><td><b>Полюддя</b></td><td>збирання данини в Русі з підлеглих земель продуктами, речами, виробами; здійснював щоосені князь за допомогою військової дружини</td></tr>
+      <tr><td><b>Бояри</b></td><td>представники панівного стану Русі, які посідали наступне після князів місце в управлінні державою («княжі мужі», «кращі мужі»)</td></tr>
+      <tr><td><b>Фреска</b></td><td>техніка настінного малярства: фарби наносять на вогкий тиньк</td></tr>
+      <tr><td><b>Каган</b></td><td>«великий хан» — титул правителя каганату</td></tr>
+      <tr><td><b>Віче</b></td><td>народні збори всього дорослого вільного чоловічого населення Русі, на яких вирішували важливі справи</td></tr>
+      <tr><td><b>Данина</b></td><td>форма стягнення податків із населення; збір податків до князівської скарбниці з підвладних навколишніх земель</td></tr>
+      <tr><td><b>Уділ</b></td><td>адміністративно-територіальна одиниця, якою управляв удільний князь, залежний від великого князя київського</td></tr></table>`,
+      qs: [
+        C('Що таке полюддя?', ['Збирання данини князем із дружиною щоосені', 'Народні збори', 'Техніка розпису', 'Військовий похід'], 0),
+        C('Що таке віче?', ['Народні збори вільного чоловічого населення', 'Князівська рада', 'Збірник законів', 'Податок'], 0),
+        C('Що таке фреска?', ['Малювання фарбами по вогкому тиньку', 'Мозаїка зі смальти', 'Ікона на дошці', 'Різьблення по каменю'], 0),
+        C('Хто такий каган?', ['Правитель каганату («великий хан»)', 'Київський боярин', 'Візантійський імператор', 'Воїн дружини'], 0),
+        C('Що таке уділ?', ['Територія, якою управляв удільний князь, залежний від київського', 'Податок', 'Закон', 'Місто-фортеця'], 0),
+        C('Що таке данина?', ['Форма стягнення податків із населення', 'Військовий похід', 'Вид храму', 'Збори князів'], 0),
+        C('Бояри — це…', ['Панівний стан, який посідав друге місце після князів', 'Простий народ', 'Священники', 'Купці'], 0),
+        M('Зістав термін та значення', [['Полюддя', 'збір данини князем з дружиною'], ['Віче', 'народні збори'], ['Фреска', 'розпис по вогкому тиньку'], ['Каган', 'правитель каганату'], ['Уділ', 'земля удільного князя']], '')
+      ]
+    }
+  ]
+};
+
+/* ===== Англійська, 6–7 класи (Prepare) ===== */
+const V = {
+  s: [['armchair', 'крісло'], ['bag', 'сумка, рюкзак'], ['biology', 'біологія'], ['blanket', 'ковдра'], ['calculator', 'калькулятор'], ['chair', 'стілець'], ['desk', 'парта, письмовий стіл'], ['diary', 'щоденник'], ['drama', 'театральне мистецтво, драма'], ['foreign languages', 'іноземні мови'], ['geography', 'географія'], ['handwriting', 'почерк'], ['ICT', 'інформатика (інформаційно-комунікаційні технології)'], ['maths', 'математика'], ['notebook', 'зошит, блокнот'], ['pen', 'ручка'], ['pencil', 'олівець'], ['rubber', 'гумка (ластик)'], ['ruler', 'лінійка'], ['whiteboard', 'біла дошка (для маркерів)']],
+  t: [['attraction', 'визначне місце, туристична принада'], ['castle', 'замок'], ['cathedral', 'собор'], ['coach', 'міжміський / туристичний автобус'], ['credit card', 'кредитна картка'], ['desert', 'пустеля'], ['guidebook', 'путівник (для туристів)'], ['hill', 'пагорб'], ['historic', 'історичний'], ['island', 'острів'], ['luggage', 'багаж'], ['mountain', 'гора'], ['pack (suitcases)', 'пакувати (валізи)'], ['passport', 'паспорт'], ['railway station', 'залізничний вокзал'], ['river', 'річка'], ['sightseeing', 'огляд визначних пам\'яток'], ['special place', 'особливе місце'], ['suitcase', 'валіза'], ['tourist', 'турист']],
+  a: [['brilliant', 'чудовий, блискучий'], ['crazy', 'божевільний, шалений'], ['exciting', 'захопливий'], ['expensive', 'дорогий'], ['friendly', 'дружній, привітний'], ['healthily', 'здорово, корисно для здоров\'я'], ['kind', 'добрий'], ['lazy', 'ледачий'], ['polite', 'ввічливий'], ['simple', 'простий'], ['traditional', 'традиційний'], ['typical', 'типовий'], ['unusual', 'незвичайний'], ['vegetarian', 'вегетаріанець']],
+  v: [['belong', 'належати'], ['collect', 'збирати, колекціонувати'], ['cook', 'кухар; готувати їжу'], ['diet', 'харчування, раціон'], ['disturb', 'турбувати, заважати'], ['do exercise', 'робити фізичні вправи'], ['fall over', 'перечепитися і впасти'], ['fast food', 'фастфуд, швидка їжа'], ['favourite possessions', 'улюблені речі'], ['glass bottle', 'скляна пляшка'], ['gold cup', 'золотий кубок'], ['grow up', 'рости, дорослішати'], ['natural world', 'світ природи'], ['on my own', 'самостійно, без дорослих'], ['play tennis', 'грати в теніс'], ['population growth', 'зростання населення'], ['practise', 'тренуватися, практикуватися'], ['prize', 'приз, нагорода'], ['remind of', 'нагадувати про щось'], ['roast (chicken / potatoes)', 'запечена (курка / картопля)']]
+};
+const plain = w => w.replace(/\s*\(.*\)/, '').trim();
+function vocabQs(list) {
+  const out = [];
+  list.forEach(([en, uk]) => {
+    const e = plain(en);
+    const wrongUk = sample(list.filter(x => x[0] !== en), 3).map(x => x[1]);
+    out.push(C('Що означає «' + e + '»?', [uk, ...wrongUk], 0, '<b>' + esc(en) + '</b> — ' + esc(uk), { say: e }));
+    const wrongEn = sample(list.filter(x => x[0] !== en), 3).map(x => plain(x[0]));
+    out.push(C('Як англійською: «' + uk + '»?', [e, ...wrongEn], 0, '<b>' + esc(en) + '</b> — ' + esc(uk), { say: e }));
+    out.push(I('Впиши англійською: «' + uk + '»', [e, en], '<b>' + esc(en) + '</b> — ' + esc(uk), { hint: 'Підказка: перша літера «' + e[0] + '», ' + e.length + ' літер (разом з пробілами)', say: e }));
+  });
+  return out;
+}
+const vocabLesson = list => '<p class="mut">Натисни 🔊, щоб почути слово.</p><table>' + list.map(([en, uk]) => `<tr><td><b>${esc(en)}</b> <button class="say" onclick="say('${plain(en).replace(/'/g, "\\'")}')">🔊</button></td><td>${esc(uk)}</td></tr>`).join('') + '</table>';
+
+const INSTR = [['Are the statements true (T), false (F) or doesn\'t say (DS)?', 'Чи є твердження правдивими (T), хибними (F) чи про це не сказано в тексті (DS)?'],
+['Choose the right variant / correct option / answer', 'Оберіть правильний варіант / відповідь'],
+['Complete the sentence(s) / words', 'Доповніть речення / слова'],
+['Listen to the speaker and answer the question', 'Послухайте мовця та дайте відповідь на запитання'],
+['Make any necessary changes', 'Зробіть усі необхідні зміни (у формі слова)'],
+['Match the correct word with the picture', 'Зіставте правильне слово з малюнком'],
+['Match the names of the geographical features', 'Зіставте назви географічних об\'єктів'],
+['Read the text and answer the questions', 'Прочитайте текст та дайте відповіді на запитання']];
+const short = { 0: 'Are the statements true, false or doesn\'t say?', 1: 'Choose the right variant', 2: 'Complete the sentences', 3: 'Listen to the speaker and answer the question', 4: 'Make any necessary changes', 5: 'Match the correct word with the picture', 6: 'Match the names of the geographical features', 7: 'Read the text and answer the questions' };
+
+const card = (h, body) => `<div style="background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0"><b>${h}</b><div>${body}</div></div>`;
+
+SUBJECTS.english = {
+  name: 'Англійська мова', icon: '🇬🇧', color: '#1d4ed8',
+  topics: [
+    { id: 'v-school', title: 'Слова: школа та речі', diag: 2, lesson: vocabLesson(V.s), qs: vocabQs(V.s) },
+    { id: 'v-travel', title: 'Слова: подорожі та місця', diag: 2, lesson: vocabLesson(V.t), qs: vocabQs(V.t) },
+    { id: 'v-adj', title: 'Слова: характер та ознаки', diag: 2, lesson: vocabLesson(V.a), qs: vocabQs(V.a) },
+    { id: 'v-act', title: 'Слова: дії, їжа, вирази', diag: 2, lesson: vocabLesson(V.v), qs: vocabQs(V.v) },
+    {
+      id: 'instr', title: 'Інструкції до завдань', diag: 2,
+      lesson: '<p>Ці фрази стоять перед завданнями на атестації — треба одразу розуміти, що робити.</p><table>' + INSTR.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join('') + '</table>',
+      qs: INSTR.map((r, i) => C('Що означає: «' + r[0] + '»?', [r[1], ...sample(INSTR.filter((_, j) => j !== i), 3).map(x => x[1])], 0, '<b>' + esc(r[0]) + '</b> — ' + esc(r[1]))).concat([
+        M('Зістав інструкцію та переклад (1)', INSTR.slice(0, 4).map(r => [short[INSTR.indexOf(r)], r[1]]), ''),
+        M('Зістав інструкцію та переклад (2)', INSTR.slice(4).map(r => [short[INSTR.indexOf(r)], r[1]]), '')
+      ])
+    },
+    {
+      id: 'g-present', title: 'Present Simple vs Present Continuous',
+      lesson: `<div class="box2"><div><b>Present Simple</b> — регулярно, факти<br><code>V / V-s</code> + every summer, usually, always<br><i>We travel every summer.</i></div>
+      <div><b>Present Continuous</b> — зараз<br><code>am / is / are + V-ing</code> + right now, at the moment, look!<br><i>It is snowing right now.</i></div></div>`,
+      qs: [
+        C('We ___ to the sea every summer.', ['travel', 'are travelling', 'travelled', 'travelling'], 0, '«every summer» — регулярна дія → Present Simple.'),
+        C('Look! It ___ right now.', ['is snowing', 'snows', 'snowed', 'snow'], 0, '«right now» / «Look!» — дія зараз → Present Continuous: is + V-ing.'),
+        C('My brother ___ football every Saturday.', ['plays', 'is playing', 'play', 'playing'], 0, 'Regular action + he → plays.'),
+        C('Be quiet! The baby ___.', ['is sleeping', 'sleeps', 'sleep', 'slept'], 0, 'Дія відбувається зараз.'),
+        I('Впиши форму: She ___ (play) tennis every Saturday.', ['plays'], 'Every Saturday → Present Simple, she → plays.'),
+        I('Впиши форму: Mum ___ (cook) dinner right now.', ['is cooking', '\'s cooking'], 'Right now → Present Continuous: is cooking.'),
+        C('Який вираз підказує Present Simple?', ['every day', 'right now', 'at the moment', 'Look!'], 0)
+      ]
+    },
+    {
+      id: 'g-stative', title: 'Stative verbs (know, belong…)',
+      lesson: `<p>Дієслова стану <b>не вживаються у Continuous</b> (не пишемо -ing): <code>know</code>, <code>belong</code>…</p>
+      <div class="box2"><div>✅ I <b>know</b> the answer.</div><div>❌ I am knowing the answer.</div><div>✅ This bag <b>belongs</b> to me.</div><div>❌ This bag is belonging to me.</div></div>`,
+      qs: [
+        C('I ___ the answer.', ['know', 'am knowing', 'knowing', 'is know'], 0, 'know — дієслово стану, Continuous не вживається.'),
+        C('This bag ___ to me.', ['belongs', 'is belonging', 'belonging', 'belong'], 0, 'belong — дієслово стану; he/she/it → belongs.'),
+        C('Яке речення правильне?', ['I know the rule.', 'I am knowing the rule.', 'I knowing the rule.', 'I does know the rule.'], 0),
+        I('Впиши: I ___ (belong) to the school choir.', ['belong'], 'belong не вживається у Continuous.'),
+        C('Яке з дієслів НЕ вживається у формі Continuous?', ['know', 'play', 'cook', 'run'], 0)
+      ]
+    },
+    {
+      id: 'g-pastbe', title: 'Past Simple: was / were',
+      lesson: `<div class="box2"><div><b>I / He / She / It</b> → <code>was / wasn't</code><br><i>The party was fun.</i></div><div><b>You / We / They</b> → <code>were / weren't</code><br><i>They weren't at home.</i></div></div>`,
+      qs: [
+        C('The party ___ fun.', ['was', 'were', 'is', 'be'], 0),
+        C('They ___ at home yesterday. (заперечення)', ['weren\'t', 'wasn\'t', 'aren\'t', 'didn\'t'], 0),
+        C('We ___ in London last year.', ['were', 'was', 'are', 'did'], 0),
+        C('She ___ at school on Monday. (заперечення)', ['wasn\'t', 'weren\'t', 'didn\'t be', 'isn\'t'], 0),
+        I('Впиши: I ___ (was + not) at school yesterday.', ['wasn\'t', 'was not'], 'I + was → wasn\'t.'),
+        I('Впиши: You ___ (be) very kind yesterday.', ['were'], 'You → were.')
+      ]
+    },
+    {
+      id: 'g-pastverbs', title: 'Past Simple: правильні й неправильні дієслова',
+      lesson: `<div class="box2"><div><b>Правильні: +ed</b><br>study → <b>studied</b> (y → i)<br>plan → <b>planned</b> (подвоєння)<br>stop → <b>stopped</b> (подвоєння)</div>
+      <div><b>Неправильні (таблиця)</b><br>go → <b>went</b><br>fall → <b>fell</b></div></div>`,
+      qs: [
+        C('Past Simple від study:', ['studied', 'studyed', 'studed', 'studies'], 0, 'Приголосна + y → ied.'),
+        C('Past Simple від stop:', ['stopped', 'stoped', 'stopt', 'stopping'], 0, 'Коротке слово з однієї складної голосної + приголосної → подвоєння.'),
+        C('Past Simple від plan:', ['planned', 'planed', 'planted', 'plan'], 0),
+        C('Yesterday I ___ to the cinema.', ['went', 'goed', 'go', 'gone'], 0),
+        I('Past Simple від go:', ['went'], 'Неправильне дієслово: go – went.'),
+        I('Past Simple від fall:', ['fell'], 'fall – fell.'),
+        C('He ___ over and hurt his knee.', ['fell', 'falled', 'fall', 'fallen'], 0)
+      ]
+    },
+    {
+      id: 'g-pastcont', title: 'Past Continuous vs Past Simple (while / when)',
+      lesson: `<div class="box2"><div><b>WHILE</b> + was/were + V-ing<br>довга дія-фон<br><i>While we were decorating the tree…</i></div>
+      <div><b>WHEN</b> + Past Simple<br>коротка раптова дія<br><i>…when Santa arrived!</i></div></div>`,
+      qs: [
+        C('I ___ TV when you called.', ['was watching', 'watched', 'watch', 'am watching'], 0, 'Довга дія-фон — Past Continuous.'),
+        C('While we ___ the tree, Santa arrived.', ['were decorating', 'decorated', 'decorate', 'was decorate'], 0),
+        C('Яке слово вживаємо з короткою раптовою дією (Past Simple)?', ['when', 'while', 'every', 'now'], 0),
+        C('She fell while she ___.', ['was running', 'ran', 'runs', 'is running'], 0),
+        I('Впиши: While I ___ (walk) home, it started to rain.', ['was walking'], 'while + was/were + V-ing.'),
+        M('Зістав слово та конструкцію', [['while', 'was / were + V-ing'], ['when', 'Past Simple (V-ed / V2)']], 'WHILE — довга дія, WHEN — коротка.')
+      ]
+    },
+    {
+      id: 'g-adverbs', title: 'Прислівники способу дії (-ly)',
+      lesson: `<p>Прикметник + <b>-ly</b> = прислівник (як?)</p><div class="chips"><span class="chip">bad → badly</span><span class="chip">clear → clearly</span><span class="chip">quick → quickly</span></div>`,
+      qs: [
+        C('Прислівник від bad:', ['badly', 'badely', 'baddy', 'badder'], 0),
+        C('Прислівник від clear:', ['clearly', 'clearely', 'clearily', 'cleary'], 0),
+        C('Прислівник від quick:', ['quickly', 'quickely', 'quicky', 'quickily'], 0),
+        C('He speaks very ___ (quick).', ['quickly', 'quick', 'quicker', 'quickness'], 0),
+        I('Впиши прислівник від clear:', ['clearly'], 'clear + ly.'),
+        I('Впиши прислівник від beautiful:', ['beautifully'], 'beautiful → beautifully.')
+      ]
+    },
+    {
+      id: 'g-compar', title: 'Вищий та найвищий ступінь прислівників',
+      lesson: `<div class="box2"><div><b>Вищий: more + слово-ly + than</b><br><i>more clearly than, more quickly than</i></div>
+      <div><b>Найвищий: the most + слово-ly</b><br><i>the most beautifully</i></div></div>`,
+      qs: [
+        C('She speaks ___ than me.', ['more clearly', 'clearlier', 'most clearly', 'the clearly'], 0),
+        C('He runs ___ than his brother.', ['more quickly', 'quicklier', 'the most quickly', 'more quick'], 0),
+        C('She dances ___ of all.', ['the most beautifully', 'more beautifully', 'beautifullier', 'most beautiful'], 0),
+        I('Впиши: He writes ___ than me. (clearly)', ['more clearly'], 'more + clearly + than.', { hint: 'Дві слова: more …' }),
+        I('Впиши найвищий ступінь: the ___ beautifully', ['most'], 'the most beautifully.')
+      ]
+    },
+    {
+      id: 'g-pron', title: 'Неозначені займенники (some-, any-, every-)',
+      lesson: `<div class="box2"><div><b>someone</b> — хтось (людина)</div><div><b>somewhere</b> — десь (місце)</div><div><b>something</b> — щось (у ствердженні)</div><div><b>anything</b> — що-небудь / нічого (у запереченні та питанні)</div><div><b>everything</b> — усе</div></div>`,
+      qs: [
+        C('I need ___ to eat.', ['something', 'anything', 'someone', 'somewhere'], 0, 'Ствердження + річ → something.'),
+        C('There isn\'t ___ in the box.', ['anything', 'something', 'someone', 'everything'], 0, 'Заперечення → any-.'),
+        C('___ knocked at the door.', ['Someone', 'Something', 'Somewhere', 'Anything'], 0),
+        C('Let\'s go ___ warm in winter.', ['somewhere', 'someone', 'something', 'everything'], 0),
+        C('___ is OK, I checked all the answers.', ['Everything', 'Somewhere', 'Someone', 'Anyone'], 0),
+        M('Зістав займенник та значення', [['someone', 'хтось'], ['somewhere', 'десь'], ['something', 'щось'], ['everything', 'усе']], '')
+      ]
+    },
+    {
+      id: 'g-time', title: 'Прийменники часу: in / on',
+      lesson: `<div class="box2"><div><b>IN + рік</b><br><i>in 2002</i></div><div><b>ON + день тижня</b><br><i>on Thursday</i></div></div>`,
+      qs: [
+        C('I was born ___ 2012.', ['in', 'on', 'at', 'by'], 0),
+        C('The test is ___ Monday.', ['on', 'in', 'at', 'by'], 0),
+        C('We have maths ___ Friday.', ['on', 'in', 'at', 'to'], 0),
+        C('The castle was built ___ 1450.', ['in', 'on', 'at', 'by'], 0),
+        I('Впиши прийменник: I go to the cinema ___ Saturday.', ['on'], 'on + день тижня.'),
+        I('Впиши прийменник: He visited London ___ 2020.', ['in'], 'in + рік.')
+      ]
+    },
+    {
+      id: 'g-transport', title: 'Транспорт: by … / on foot',
+      lesson: `<p><b>BY + транспорт</b>: by bus, by coach, by plane, by train, by car.</p><p>Виняток: <b>on foot</b> (пішки) — без by!</p>`,
+      qs: [
+        C('We went to Lviv ___ train.', ['by', 'on', 'in', 'with'], 0),
+        C('I go to school ___ foot.', ['on', 'by', 'in', 'at'], 0, 'Виняток: on foot.'),
+        C('They travelled to Egypt ___ plane.', ['by', 'on', 'with', 'at'], 0),
+        C('Яка фраза правильна?', ['by coach', 'on coach', 'by foot', 'in bus'], 0),
+        I('Впиши прийменник: We go to the park ___ car.', ['by'], 'by + car.'),
+        I('Впиши: I go to school ___ foot. (пішки)', ['on'], 'on foot.')
+      ]
+    },
+    {
+      id: 'g-dpg', title: 'do / play / go та good at',
+      lesson: `<div class="box2"><div><b>PLAY</b> — ігри з м'ячем<br><i>play tennis</i></div><div><b>DO</b> — вправи, фітнес<br><i>do exercise</i></div><div><b>GO</b> — спорт на -ing<br><i>go skiing / skating</i></div></div>
+      <p><b>good at</b> + заняття: <i>good at tennis</i>.</p>`,
+      qs: [
+        C('I ___ exercise every morning.', ['do', 'play', 'go', 'make'], 0),
+        C('He likes to ___ tennis.', ['play', 'do', 'go', 'make'], 0),
+        C('We ___ skiing in winter.', ['go', 'play', 'do', 'have'], 0),
+        C('She is good ___ tennis.', ['at', 'in', 'on', 'for'], 0),
+        I('Впиши: I\'m good ___ maths.', ['at'], 'good at + заняття.'),
+        M('Зістав дієслово та вираз', [['do', 'exercise'], ['play', 'tennis'], ['go', 'skating']], '')
+      ]
+    }
+  ]
+};
+
+/* ===== Хімія, 7 клас (за презентацією) ===== */
+VIS.atom = el => {
+  el.innerHTML = `<div style="background:#fff;border-radius:10px;padding:10px;text-align:center">
+    <svg viewBox="0 0 300 300" style="width:100%;max-width:300px"><g id="orb"></g><circle cx="150" cy="150" r="26" fill="#ef4444"/><text id="nq" x="150" y="156" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">+6</text></svg>
+    <div>Електронів: <b id="ne">6</b> → заряд ядра <b id="nz">+6</b></div>
+    <input type="range" min="1" max="30" value="6" style="width:90%;margin-top:6px">
+    <div class="mut">Рухай повзунок: в електронейтральному атомі кількість електронів (e⁻) завжди дорівнює позитивному заряду ядра.</div></div>`;
+  const g = el.querySelector('#orb'), r = el.querySelector('input');
+  const draw = () => {
+    const n = +r.value; const caps = [2, 8, 18, 2]; const radii = [48, 76, 104, 130]; let left = n, h = '';
+    caps.forEach((c, i) => {
+      const k = Math.min(c, left); left -= k; if (k <= 0) return;
+      h += `<circle cx="150" cy="150" r="${radii[i]}" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity=".6"/>`;
+      for (let j = 0; j < k; j++) { const a = 2 * Math.PI * j / k + i; h += `<circle cx="${150 + radii[i] * Math.cos(a)}" cy="${150 + radii[i] * Math.sin(a)}" r="6" fill="#0ea5e9"/>`; }
+    });
+    g.innerHTML = h; el.querySelector('#ne').textContent = n; el.querySelector('#nz').textContent = '+' + n; el.querySelector('#nq').textContent = '+' + n;
+  };
+  r.oninput = draw; draw();
+};
+
+VIS.molecules = el => {
+  const at = (x, y, c, t) => `<circle cx="${x}" cy="${y}" r="16" fill="${c}"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">${t}</text>`;
+  const ln = (a, b, c, d) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#475569" stroke-width="4"/>`;
+  el.innerHTML = `<div class="box2"><div style="text-align:center"><b>Прості</b> (атоми одного елемента)<br>
+    <svg viewBox="0 0 220 70" width="100%">${ln(40, 35, 70, 35)}${at(40, 35, '#ef4444', 'O')}${at(70, 35, '#ef4444', 'O')}${ln(120, 35, 150, 35)}${at(120, 35, '#0ea5e9', 'H')}${at(150, 35, '#0ea5e9', 'H')}${at(195, 35, '#334155', 'C')}</svg>O₂, H₂, C</div>
+    <div style="text-align:center"><b>Складні</b> (атоми різних елементів)<br>
+    <svg viewBox="0 0 220 70" width="100%">${ln(30, 35, 60, 35)}${ln(60, 35, 90, 35)}${at(30, 35, '#ef4444', 'O')}${at(60, 35, '#334155', 'C')}${at(90, 35, '#ef4444', 'O')}${ln(140, 35, 170, 35)}${ln(170, 35, 200, 35)}${at(140, 35, '#ef4444', 'O')}${at(170, 35, '#eab308', 'S')}${at(200, 35, '#ef4444', 'O')}</svg>CO₂, SO₂, Cl₂O₇</div></div>`;
+};
+
+const glass = {
+  'Пробірка': '<path d="M30 10 v80 a10 10 0 0 0 20 0 v-80" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><path d="M31 60 v30 a9 9 0 0 0 18 0 v-30z" fill="#38bdf8"/>',
+  'Конічна колба': '<path d="M33 10 h14 v30 l22 55 a6 6 0 0 1 -6 9 h-46 a6 6 0 0 1 -6 -9 l22 -55 z" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><path d="M20 85 l-3 8 a6 6 0 0 0 6 6 h34 a6 6 0 0 0 6 -6 l-3 -8z" fill="#38bdf8"/>',
+  'Круглодонна колба': '<circle cx="40" cy="76" r="30" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><rect x="34" y="8" width="12" height="40" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><rect x="35.5" y="40" width="9" height="12" fill="#e0f2fe"/><path d="M14 82 a30 30 0 0 0 52 0z" fill="#38bdf8"/>',
+  'Мірний циліндр': '<rect x="28" y="10" width="24" height="95" rx="3" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><rect x="20" y="105" width="40" height="7" rx="2" fill="#334155"/><g stroke="#334155" stroke-width="2"><path d="M28 30h8M28 45h8M28 60h8M28 75h8M28 90h8"/></g><rect x="30" y="68" width="20" height="36" fill="#38bdf8"/>',
+  'Піпетка': '<path d="M38 6 q-7 12 0 24 h8 q7 -12 0 -24 z" fill="#ef4444" stroke="#334155" stroke-width="2"/><path d="M40 30 v68 l3 12 l3 -12 v-68" fill="#e0f2fe" stroke="#334155" stroke-width="3"/>',
+  'Крапельниця': '<rect x="22" y="56" width="36" height="50" rx="8" fill="#e0f2fe" stroke="#334155" stroke-width="3"/><rect x="34" y="44" width="12" height="13" fill="#cbd5e1" stroke="#334155" stroke-width="2"/><path d="M35 44 v-18 a5 5 0 0 1 10 0 v18z" fill="#ef4444" stroke="#334155" stroke-width="2"/><rect x="24" y="82" width="32" height="22" rx="6" fill="#38bdf8"/>'
+};
+const glassDesc = { 'Пробірка': 'класичний посуд для найпростіших реакцій з невеликими об\'ємами речовин', 'Конічна колба': 'зручна для перемішування рідин без ризику їх розливання', 'Круглодонна колба': 'ідеальна для рівномірного нагрівання рідин на вогні', 'Мірний циліндр': 'має шкалу, використовується для точного вимірювання об\'єму рідин', 'Піпетка': 'інструмент для відбору та обережного перенесення невеликих об\'ємів рідини', 'Крапельниця': 'спеціальний посуд для додавання реагентів по краплях' };
+VIS.glass = el => {
+  el.innerHTML = '<div class="box2">' + Object.keys(glass).map(k => `<div style="text-align:center"><svg viewBox="0 0 80 120" height="110">${glass[k]}</svg><br><b>${k}</b><div class="mut">${glassDesc[k]}</div></div>`).join('') + '</div>';
+};
+VIS.formulas = el => {
+  const F = [['CaCO', '3', 'кальцій це о три', 'Ca·C·O₃'], ['Na', '2', 'натрій два це о три', 'Na₂CO₃']];
+  el.innerHTML = `<div class="box2"><div><div class="big" style="font-size:36px">CaCO<sub style="color:#ef4444">3</sub></div><div style="text-align:center">«кальцій <b>це</b> <b>о</b> <span style="color:#ef4444">три</span>»</div></div>
+  <div><div class="big" style="font-size:36px">Na<sub style="color:#ef4444">2</sub>CO<sub style="color:#ef4444">3</sub></div><div style="text-align:center">«натрій <span style="color:#ef4444">два</span> <b>це</b> <b>о</b> <span style="color:#ef4444">три</span>»</div></div></div>
+  <p class="mut">Символи читаємо як букви: C — «це», O — «о». Маленька цифра внизу (індекс) показує, скільки атомів.</p>`;
+};
+
+SUBJECTS.chem = {
+  name: 'Хімія', icon: '⚗️', color: '#047857',
+  topics: [
+    {
+      id: 'what', title: 'Що таке хімія',
+      lesson: '<p><b>Хімія — це природнича наука.</b> Вона вивчає:</p><ul><li><b>речовини</b>, їхню будову та властивості;</li><li><b>перетворення</b> — як з одних речовин утворюються інші.</li></ul>',
+      qs: [
+        C('Хімія — це…', ['природнича наука', 'вид мистецтва', 'гуманітарна наука', 'розділ математики'], 0),
+        C('Що вивчає хімія?', ['Речовини, їхню будову та властивості', 'Рух планет', 'Історію держав', 'Мови світу'], 0),
+        C('Що таке «перетворення» в хімії?', ['Утворення з одних речовин інших', 'Зміна форми предмета без змін речовини', 'Вимірювання маси', 'Нагрівання води'], 0),
+        C('Хімія вивчає…', ['і речовини, і їхні перетворення', 'лише живих істот', 'лише гори й ріки', 'лише зірки'], 0)
+      ]
+    },
+    {
+      id: 'atom', title: 'Будова атома', lesson: '<ul><li><b>Атом</b> — найдрібніша електронейтральна частинка речовини.</li><li><b>Ядро</b> — позитивно заряджене, містить протони (заряд протона +1).</li><li><b>Електрони</b> — рухаються навколо ядра, мають негативний заряд (−1).</li><li><b>Хімічний елемент</b> — різновид атомів з однаковим зарядом ядра.</li><li><b>Йон</b> — частинка, що утворюється, коли атом втрачає або отримує електрони.</li></ul><div data-vis="atom"></div>',
+      qs: [
+        C('Атом — це…', ['найдрібніша електронейтральна частинка речовини', 'частинка з позитивним зарядом', 'частинка з негативним зарядом', 'сума всіх молекул'], 0),
+        C('Який заряд має ядро атома?', ['Позитивний', 'Негативний', 'Нульовий', 'Змінний'], 0),
+        C('Який заряд має електрон?', ['−1', '+1', '0', '+2'], 0),
+        C('Що містить ядро?', ['Протони', 'Тільки електрони', 'Йони', 'Молекули'], 0),
+        C('Яка частинка рухається навколо ядра?', ['Електрони', 'Протони', 'Молекули', 'Кристали'], 0),
+        C('Що таке хімічний елемент?', ['Різновид атомів з однаковим зарядом ядра', 'Будь-яка речовина', 'Суміш газів', 'Молекула води'], 0),
+        C('Що таке йон?', ['Частинка, що утворилась, коли атом втратив або отримав електрони', 'Нейтральний атом', 'Ядро атома', 'Молекула газу'], 0),
+        I('Який заряд має протон? (напиши числом зі знаком, наприклад +2)', ['+1', '1'], 'Протон має заряд +1.')
+      ]
+    },
+    {
+      id: 'charge', title: 'Заряд ядра за електронами',
+      lesson: '<p>В електронейтральному атомі <b>кількість електронів (e⁻) дорівнює позитивному заряду ядра</b>.</p><div class="chips"><span class="chip">1e⁻ → +1</span><span class="chip">5e⁻ → +5</span><span class="chip">6e⁻ → +6</span><span class="chip">30e⁻ → +30</span></div><div data-vis="atom"></div>',
+      qs: [
+        C('Атом має 1 електрон. Який заряд ядра?', ['+1', '−1', '0', '+2'], 0),
+        C('Атом має 5 електронів. Який заряд ядра?', ['+5', '−5', '+10', '0'], 0),
+        C('Атом має 6 електронів. Який заряд ядра?', ['+6', '−6', '+12', '+3'], 0),
+        C('Атом має 30 електронів. Який заряд ядра?', ['+30', '−30', '+15', '+60'], 0),
+        I('Ядро має заряд +8. Скільки електронів у електронейтральному атомі? (число)', ['8'], 'Кількість електронів = заряд ядра.'),
+        I('В атомі 12 електронів. Заряд ядра? (число зі знаком)', ['+12', '12'], 'Заряд ядра = +12.')
+      ]
+    },
+    {
+      id: 'symbols', title: 'Символи хімічних елементів',
+      lesson: `<div class="chips" style="font-size:18px"><span class="chip"><b>C</b> Карбон</span><span class="chip"><b>N</b> Нітроген</span><span class="chip"><b>Na</b> Натрій</span><span class="chip"><b>Mg</b> Магній</span><span class="chip"><b>H</b> Гідроген</span><span class="chip"><b>K</b> Калій</span><span class="chip"><b>Ca</b> Кальцій</span><span class="chip"><b>O</b> Оксиген</span></div>
+      <p class="mut">Увага: <b>H</b> (Гідроген) і <b>O</b> (Оксиген) часто просять вписати вручну. Перша літера — велика, друга — маленька (Na, Mg, Ca).</p>`,
+      qs: [
+        I('Символ Карбону:', ['C'], 'Карбон — C.', { cs: true }),
+        I('Символ Нітрогену:', ['N'], 'Нітроген — N.', { cs: true }),
+        I('Символ Натрію:', ['Na'], 'Натрій — Na.', { cs: true }),
+        I('Символ Магнію:', ['Mg'], 'Магній — Mg.', { cs: true }),
+        I('Символ Гідрогену (впиши вручну):', ['H'], 'Гідроген — H.', { cs: true }),
+        I('Символ Калію:', ['K'], 'Калій — K.', { cs: true }),
+        I('Символ Кальцію:', ['Ca'], 'Кальцій — Ca.', { cs: true }),
+        I('Символ Оксигену (впиши вручну):', ['O'], 'Оксиген — O.', { cs: true }),
+        C('Як називається елемент Ca?', ['Кальцій', 'Карбон', 'Калій', 'Купрум'], 0),
+        C('Як називається елемент K?', ['Калій', 'Кальцій', 'Карбон', 'Криптон'], 0),
+        C('Як називається елемент N?', ['Нітроген', 'Натрій', 'Неон', 'Нікель'], 0),
+        M('Зістав символ та назву', [['Na', 'Натрій'], ['Mg', 'Магній'], ['H', 'Гідроген'], ['O', 'Оксиген']], '')
+      ]
+    },
+    {
+      id: 'metals', title: 'Метали та неметали',
+      lesson: `<table><tr><th>Властивість</th><th>Більшість металів</th><th>Більшість неметалів</th></tr>
+      <tr><td>Блиск</td><td>металічний блиск</td><td>не мають металічного блиску</td></tr>
+      <tr><td>Електропровідність</td><td>добре проводять струм</td><td>погано проводять струм</td></tr>
+      <tr><td>Теплопровідність</td><td>добре проводять тепло</td><td>(не є типовою ознакою)</td></tr>
+      <tr><td>Агрегатний стан</td><td>переважно тверді</td><td>за кімнатної температури: тверді, рідкі, газоподібні</td></tr>
+      <tr><td>Механічні властивості</td><td>пластичні</td><td>переважно крихкі (якщо тверді)</td></tr></table>
+      <p><b>Ряди лише з металів:</b> Mg, Al, Zn (Магній, Алюміній, Цинк); Mg, K, Na (Магній, Калій, Натрій).</p>
+      <p><b>Пастки:</b> ряд Na, Ca, O — не підходить, бо Оксиген (O) — неметал. Ряд H, C, Cu — не підходить, бо Гідроген (H) і Карбон (C) — неметали.</p>`,
+      qs: [
+        C('Який ряд містить лише метали?', ['Mg, Al, Zn', 'Na, Ca, O', 'H, C, Cu', 'O, N, C'], 0, 'У рядах Na, Ca, O та H, C, Cu є неметали (O; H, C).'),
+        C('Який ряд містить лише метали?', ['Mg, K, Na', 'H, C, Cu', 'Na, Ca, O', 'N, C, K'], 0),
+        C('Чому ряд Na, Ca, O не підходить?', ['Бо Оксиген (O) — неметал', 'Бо Натрій — неметал', 'Бо Кальцій — неметал', 'Бо це гази'], 0),
+        C('Чому ряд H, C, Cu не підходить?', ['Бо Гідроген (H) і Карбон (C) — неметали', 'Бо Купрум — газ', 'Бо там немає металів', 'Бо Cu — неметал'], 0),
+        C('Яка властивість характерна для більшості металів?', ['Добре проводять електричний струм', 'Погано проводять струм', 'Крихкі', 'Не мають блиску'], 0),
+        C('Яка властивість характерна для більшості металів?', ['Металічний блиск', 'Крихкість', 'Газоподібний стан', 'Не проводять тепло'], 0),
+        C('Які за механічними властивостями більшість металів?', ['Пластичні', 'Крихкі', 'Рідкі', 'Газоподібні'], 0),
+        C('Які за механічними властивостями більшість твердих неметалів?', ['Крихкі', 'Пластичні', 'Блискучі', 'Добре проводять струм'], 0),
+        C('Який агрегатний стан типовий для більшості металів?', ['Твердий', 'Газоподібний', 'Рідкий', 'Будь-який'], 0),
+        C('Що можна сказати про неметали за кімнатної температури?', ['Можуть бути твердими, рідкими та газоподібними', 'Усі тверді', 'Усі гази', 'Усі рідини'], 0),
+        M('Метал чи неметал?', [['Mg', 'метал'], ['Na', 'метал'], ['O', 'неметал'], ['C', 'неметал']], 'Mg, Na — метали; O, C — неметали.')
+      ]
+    },
+    {
+      id: 'simple', title: 'Прості та складні речовини',
+      lesson: '<div class="box2"><div><b>Прості</b> — складаються з атомів <b>одного</b> хімічного елемента.<br>O₂, H₂, C</div><div><b>Складні</b> — складаються з атомів <b>різних</b> хімічних елементів.<br>CO₂, SO₂, Cl₂O₇</div></div><div data-vis="molecules"></div>',
+      qs: [
+        C('Який ряд містить лише прості речовини?', ['O₂, H₂, C', 'CO₂, SO₂, Cl₂O₇', 'O₂, CO₂, C', 'H₂, SO₂, C'], 0),
+        C('Який ряд містить лише складні речовини?', ['CO₂, SO₂, Cl₂O₇', 'O₂, H₂, C', 'CO₂, O₂, SO₂', 'C, H₂, CO₂'], 0),
+        C('Складні речовини складаються з атомів…', ['різних хімічних елементів', 'одного хімічного елемента', 'тільки металів', 'тільки газів'], 0),
+        C('Прості речовини складаються з атомів…', ['одного хімічного елемента', 'різних хімічних елементів', 'тільки неметалів', 'тільки йонів'], 0),
+        C('Яка з речовин проста?', ['O₂', 'CO₂', 'SO₂', 'Cl₂O₇'], 0),
+        C('Яка з речовин складна?', ['CO₂', 'O₂', 'H₂', 'C'], 0, 'У CO₂ є атоми двох елементів: Карбону й Оксигену.'),
+        M('Проста чи складна?', [['O₂', 'проста'], ['H₂', 'проста'], ['CO₂', 'складна'], ['SO₂', 'складна']], '')
+      ]
+    },
+    {
+      id: 'formulas', title: 'Як читати хімічні формули',
+      lesson: '<div data-vis="formulas"></div>',
+      qs: [
+        C('Як читається CaCO₃?', ['кальцій це о три', 'ка це о три', 'кальцій це о два', 'кальцій о це три'], 0),
+        C('Як читається Na₂CO₃?', ['натрій два це о три', 'натрій це о три', 'натрій два це о два', 'на два це о три'], 0),
+        C('Що показує маленька цифра внизу після символу?', ['Кількість атомів', 'Заряд ядра', 'Масу атома', 'Кількість електронів'], 0),
+        C('Скільки атомів Оксигену в CaCO₃?', ['3', '1', '2', '4'], 0),
+        C('Скільки атомів Натрію в Na₂CO₃?', ['2', '3', '1', '5'], 0),
+        I('Як читається символ C у формулі? (одне слово)', ['це'], 'C читаємо як букву «це».'),
+        I('Як читається символ O у формулі? (одне слово)', ['о'], 'O читаємо як букву «о».')
+      ]
+    },
+    {
+      id: 'glass', title: 'Лабораторний посуд',
+      lesson: '<div data-vis="glass"></div>',
+      qs: [
+        C('Який посуд використовують для найпростіших реакцій з невеликими об\'ємами речовин?', ['Пробірка', 'Конічна колба', 'Мірний циліндр', 'Піпетка'], 0),
+        C('Який посуд зручний для перемішування рідин без ризику розливання?', ['Конічна колба', 'Пробірка', 'Крапельниця', 'Мірний циліндр'], 0),
+        C('Який посуд ідеальний для рівномірного нагрівання рідин на вогні?', ['Круглодонна колба', 'Мірний циліндр', 'Піпетка', 'Крапельниця'], 0),
+        C('Який посуд має шкалу для точного вимірювання об\'єму?', ['Мірний циліндр', 'Пробірка', 'Крапельниця', 'Конічна колба'], 0),
+        C('Чим обережно переносять невеликі об\'єми рідини?', ['Піпеткою', 'Конічною колбою', 'Круглодонною колбою', 'Мірним циліндром'], 0),
+        C('Який посуд призначений для додавання реагентів по краплях?', ['Крапельниця', 'Пробірка', 'Мірний циліндр', 'Круглодонна колба'], 0),
+        M('Зістав посуд та призначення', [['Пробірка', 'прості реакції з малими об\'ємами'], ['Конічна колба', 'перемішування без розливання'], ['Круглодонна колба', 'рівномірне нагрівання'], ['Мірний циліндр', 'точне вимірювання об\'єму']], '')
+      ]
+    }
+  ]
+};
+
+home();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");</script></body></html>
