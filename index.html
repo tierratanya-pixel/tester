@@ -58,6 +58,12 @@ input.txt:focus,select:focus{outline:0;border-color:var(--acc)}
 code,.f{font-family:Consolas,monospace;background:rgba(0,0,0,.06);border-radius:5px;padding:0 5px}
 .hint{color:var(--mut);font-size:15px;margin-top:-6px;margin-bottom:8px}
 svg text{font-family:inherit}
+body[data-s=algebra]{--acc:#7c3aed;--accbg:#f3e8ff}
+.math{font-size:22px;font-weight:600;text-align:center;margin:0 0 14px;overflow-x:auto}
+.fr{display:inline-block;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.fr>span{display:block;padding:0 6px}.fr>span+span{border-top:2px solid currentColor}
+.step{margin-top:12px}.sp{font-weight:600;margin-bottom:6px}
+.st{background:#fff;border-radius:10px;padding:8px 12px;margin:8px 0}
 </style></head>
 <body><header><button id="back" style="display:none">← Назад</button><h1 id="title">🎓 Тренажер до атестації</h1></header>
 <main id="app"></main>
@@ -104,7 +110,7 @@ function home() {
     const ps = s.topics.map(t => topicPct(id, t.id)).filter(p => p !== null);
     const avg = ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length) : null;
     const d = document.createElement('div'); d.className = 'card subj'; d.style.setProperty('--c', s.color);
-    d.innerHTML = `<div class="ic">${s.icon}</div><h2>${s.name}</h2><div class="mut">${s.topics.length} тем · ${s.topics.reduce((n, t) => n + t.qs.length, 0)} питань</div>
+    d.innerHTML = `<div class="ic">${s.icon}</div><h2>${s.name}</h2><div class="mut">${s.topics.length} тем · ${s.gen ? 'нові приклади щоразу' : s.topics.reduce((n, t) => n + t.qs.length, 0) + ' питань'}</div>
     <div style="margin-top:10px" class="mut">${avg === null ? 'Ще не проходили' : 'Засвоєно: ' + avg + '%'}</div>`;
     d.onclick = () => subject(id); $('#sg').appendChild(d);
   }
@@ -117,16 +123,18 @@ function subject(id) {
   app.innerHTML = `<div class="card"><div class="row">
     <button class="btn" id="diag">🧭 Діагностика (дізнатись, що знаю)</button>
     <button class="btn sec" id="weak" ${weak.length ? '' : 'disabled'}>🔁 Повторити слабкі теми${weak.length ? ' (' + weak.length + ')' : ''}</button></div>
+    ${s.exam ? '<div class="row" style="margin-top:10px"><button class="btn sec" id="exam">📝 Контрольна як у матеріалах (12 завдань)</button></div>' : ''}
     <p class="mut" style="margin-bottom:0">Кольори: <span class="dot g" style="display:inline-block"></span> ≥80% · <span class="dot y" style="display:inline-block"></span> 50–79% · <span class="dot r" style="display:inline-block"></span> &lt;50%. Рахуються останні 10 відповідей по темі.</p></div>
     <div class="card" id="tl"></div>`;
   s.topics.forEach(t => {
     const p = topicPct(id, t.id); const r = document.createElement('div'); r.className = 'topic';
-    r.innerHTML = `<span class="dot ${level(p)}"></span><span class="nm">${esc(t.title)}<div class="mut" style="font-weight:400">${p === null ? 'ще не перевірено' : p + '%'} · ${t.qs.length} питань</div></span>
+    r.innerHTML = `<span class="dot ${level(p)}"></span><span class="nm">${esc(t.title)}<div class="mut" style="font-weight:400">${p === null ? 'ще не перевірено' : p + '%'} · ${s.gen ? 'нові приклади щоразу' : t.qs.length + ' питань'}</div></span>
       <button class="btn sec" data-a="learn">📖 Вчити</button><button class="btn" data-a="test">✏️ Тест</button>`;
     r.querySelector('[data-a=learn]').onclick = () => lessonPage(id, t.id);
     r.querySelector('[data-a=test]').onclick = () => startQuiz(id, 'Тест: ' + t.title, sample(tag(s, t, t.qs), 10), () => subject(id));
     $('#tl').appendChild(r);
   });
+  if (s.exam) $('#exam').onclick = () => startQuiz(id, 'Контрольна', s.exam(), () => subject(id));
   $('#diag').onclick = () => startQuiz(id, 'Діагностика', shuffle(s.topics.flatMap(t => sample(tag(s, t, t.qs), t.diag || 3))), () => subject(id));
   $('#weak').onclick = () => startQuiz(id, 'Слабкі теми', shuffle(weak.flatMap(t => sample(tag(s, t, t.qs), 5))), () => subject(id));
 }
@@ -146,6 +154,17 @@ function lessonPage(id, tid) {
   c.appendChild(b); app.appendChild(c);
 }
 
+/* Числова відповідь: 19/7, 2 5/7, 2,71, -3, «x = 5», «30 кг» */
+function parseNum(v) {
+  v = String(v).toLowerCase().replace(/[−–]/g, '-').replace(/,/g, '.').replace(/^\s*[a-zа-я]\s*=/, '').replace(/\s*(кг|км|см|м|грн)\.?\s*$/, '').trim();
+  let m;
+  if ((m = v.match(/^(-?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)$/))) return +m[4] ? { x: (m[1] ? -1 : 1) * (+m[2] + m[3] / m[4]), dec: 0 } : null;
+  if ((m = v.match(/^(-?\s*\d+)\s*\/\s*(\d+)$/))) return +m[2] ? { x: m[1].replace(/\s/g, '') / m[2], dec: 0 } : null;
+  if ((m = v.match(/^-?\s*\d+(\.(\d+))?$/))) return { x: +v.replace(/\s/g, ''), dec: (m[2] || '').length };
+  return null;
+}
+const numEq = (v, a) => { const n = parseNum(v); return !!n && (Math.abs(n.x - a) < 1e-9 || (n.dec >= 2 && Math.abs(n.x - a) <= 0.5 * Math.pow(10, -n.dec))); };
+
 /* ===== Тест ===== */
 const norm = (s, cs) => { s = String(s).replace(/[’‘`ʼ]/g, "'").replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, ''); return cs ? s : s.toLowerCase(); };
 
@@ -160,6 +179,7 @@ function startQuiz(sid, label, list, exit) {
     app.innerHTML = `<div class="bar"><i style="width:${Math.round(100 * Q.i / Q.queue.length)}%"></i></div>
       <div class="card" style="margin-top:12px"><span class="tag">${esc(t.title)}</span> <span class="mut">питання ${Q.i + 1} з ${Q.queue.length}</span>
       <div class="q">${esc(q.q)} ${q.say ? `<button class="say" onclick="say('${q.say.replace(/'/g, "\\'")}')" title="Прослухати">🔊</button>` : ''}</div>
+      ${q.f ? `<div class="math">${q.f}</div>` : ''}
       ${q.hint ? `<div class="hint">${esc(q.hint)}</div>` : ''}<div id="ans"></div><div id="fb"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="chk">Перевірити</button></div></div>`;
     const ans = $('#ans'), chk = $('#chk'); let get;
@@ -170,7 +190,9 @@ function startQuiz(sid, label, list, exit) {
     } else if (q.t === 'i') {
       ans.innerHTML = '<input class="txt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Впиши відповідь">'; const inp = $('input', ans); setTimeout(() => inp.focus(), 50);
       inp.onkeydown = e => { if (e.key === 'Enter') chk.click(); };
-      get = () => { const v = norm(inp.value, q.cs); if (!v) return null; const ok = q.a.some(a => norm(a, q.cs) === v); return { ok, mark() { inp.disabled = true; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; }, show: q.a[0] }; };
+      get = () => { const v = norm(inp.value, q.cs); if (!v) return null; const ok = q.num ? numEq(inp.value, q.a[0]) : q.a.some(a => norm(a, q.cs) === v); return { ok, mark() { inp.disabled = true; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; }, show: q.label || q.a[0] }; };
+    } else if (q.t === 's') {
+      get = stepper(q, ans, chk);
     } else {
       const right = shuffle(q.pairs.map(p => p[1])); const sels = [];
       q.pairs.forEach(p => { const r = document.createElement('div'); r.className = 'mrow'; r.innerHTML = `<div>${esc(p[0])}</div>`; const se = document.createElement('select'); se.innerHTML = '<option value="">— обери —</option>' + right.map(x => `<option>${esc(x)}</option>`).join(''); r.appendChild(se); ans.appendChild(r); sels.push(se); });
@@ -178,9 +200,9 @@ function startQuiz(sid, label, list, exit) {
     }
     chk.onclick = () => {
       if (done) { Q.i++; return show(); }
-      const r = get(); if (!r) { chk.textContent = 'Спочатку дай відповідь'; setTimeout(() => chk.textContent = 'Перевірити', 1200); return; }
+      const r = get(); if (r === 'step') return; if (!r) { chk.textContent = 'Спочатку дай відповідь'; setTimeout(() => chk.textContent = 'Перевірити', 1200); return; }
       done = true; r.mark(); const fb = $('#fb');
-      const key = q.topic + '|' + q.q; const firstTime = !Q.first.has(key);
+      const key = q.topic + '|' + q.q + '|' + (q.f || ''); const firstTime = !Q.first.has(key);
       if (firstTime) { Q.first.add(key); record(sid, q.topic, r.ok); (Q.res[q.topic] = Q.res[q.topic] || []).push(r.ok ? 1 : 0); }
       if (r.ok) fb.innerHTML = `<div class="fb ok"><b>✅ Правильно!</b>${q.e ? '<div>' + q.e + '</div>' : ''}</div>`;
       else {
@@ -190,6 +212,38 @@ function startQuiz(sid, label, list, exit) {
         if (!q._again) Q.queue.splice(Math.min(Q.i + 4, Q.queue.length), 0, Object.assign({}, q, { _again: true }));
       }
       chk.textContent = Q.i + 1 >= Q.queue.length ? 'Завершити' : 'Далі →'; chk.focus();
+    };
+  }
+  /* Розв'язування по кроках: кожен крок перевіряється окремо */
+  function stepper(q, ans, chk) {
+    let i = 0, all = true, checked = false, read;
+    const add = () => {
+      const st = q.steps[i], box = document.createElement('div'); box.className = 'step'; ans.appendChild(box);
+      box.innerHTML = `<div class="sp">Крок ${i + 1} з ${q.steps.length}. ${st.p}</div>`;
+      if (st.o) {
+        let sel = null, locked = false;
+        const btns = shuffle(st.o.map((txt, idx) => ({ txt, idx }))).map(o => {
+          const b = document.createElement('button'); b.className = 'opt'; b.textContent = o.txt; b._i = o.idx; box.appendChild(b);
+          b.onclick = () => { if (locked) return; sel = o.idx; btns.forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }; return b;
+        });
+        read = () => sel === null ? null : { ok: sel === 0, show: st.o[0], mark() { locked = true; btns.forEach(b => { b.disabled = true; if (b._i === 0) b.classList.add('ok'); else if (b._i === sel) b.classList.add('no'); }); } };
+      } else {
+        const inp = document.createElement('input'); inp.className = 'txt'; inp.autocomplete = 'off'; inp.placeholder = 'Число (дріб пиши так: 5/7)'; box.appendChild(inp);
+        inp.onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); chk.click(); } }; setTimeout(() => inp.focus(), 50);
+        read = () => { if (!inp.value.trim()) return null; const ok = numEq(inp.value, st.a); return { ok, show: st.label || String(st.a).replace('.', ','), mark() { inp.disabled = true; inp.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)'; } }; };
+      }
+      chk.textContent = 'Перевірити крок';
+    };
+    add();
+    return () => {
+      if (checked) { i++; checked = false; add(); return 'step'; }
+      const r = read(); if (!r) return null;
+      r.mark(); all = all && r.ok;
+      const st = q.steps[i], n = document.createElement('div'); n.className = 'fb ' + (r.ok ? 'ok' : 'no');
+      n.innerHTML = (r.ok ? '✅ ' : '❌ Правильно: <b>' + esc(r.show) + '</b>. ') + (st.e || '');
+      ans.appendChild(n);
+      if (i < q.steps.length - 1) { checked = true; chk.textContent = 'Наступний крок →'; return 'step'; }
+      return { ok: all, mark() { }, show: 'дивись кроки вище' };
     };
   }
   function finish() {
@@ -759,5 +813,211 @@ SUBJECTS.chem = {
     }
   ]
 };
+
+/* ===== Алгебра, 7 клас, I семестр =====
+   Приклади генеруються щоразу з новими числами: t.qs — геттер. */
+(() => {
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[rnd(0, a.length - 1)];
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup = n => String(n).split('').map(d => SUP[+d]).join('');
+const num = n => String(Math.round(n * 1000) / 1000).replace('.', ',').replace('-', '−');
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const frac = (p, q) => { const g = gcd(p, q) || 1; p /= g; q /= g; if (q < 0) { p = -p; q = -q; } return (p < 0 ? '−' : '') + Math.abs(p) + (q === 1 ? '' : '/' + q); };
+const F = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+// многочлен: [[коефіцієнт, 'x²'], ...] → «3x² − x + 5»
+const P = terms => terms.filter(t => t[0] !== 0).map(([c, v], i) => {
+  const abs = Math.abs(c), body = (abs === 1 && v ? '' : num(abs)) + v;
+  return i === 0 ? (c < 0 ? '−' : '') + body : (c < 0 ? ' − ' : ' + ') + body;
+}).join('') || '0';
+// вибір: перший варіант правильний, решта — типові помилки
+const CH = (q, right, wrong, e, f) => C(q, [right, ...[...new Set(wrong)].filter(w => w !== right).slice(0, 3)], 0, e, { f });
+const N = (q, a, e, f, label) => I(q, String(a), e, { num: true, f, label: label || num(a), hint: 'Відповідь числом. Дріб пиши так: 5/7' });
+const S = (q, f, steps, e) => ({ t: 's', q, f, steps, e });
+
+/* ---------- 1. Лінійні рівняння ---------- */
+function eqSimple() {
+  const a = rnd(3, 12), x = rnd(2, 15);
+  return N('Розв’яжи рівняння: чому дорівнює x?', x, `x = ${a * x} : ${a} = ${x}. Щоб знайти невідомий множник, добуток ділимо на відомий.`, `${a}x = ${a * x}`);
+}
+function eqTwo() {
+  const a = rnd(2, 9), x = rnd(-6, 9), b = pick([-1, 1]) * rnd(2, 20), c = a * x + b;
+  return N('Розв’яжи рівняння: чому дорівнює x?', x, `Переносимо ${num(b)} праворуч зі зміною знака: ${a}x = ${num(c)} ${b > 0 ? '−' : '+'} ${Math.abs(b)} = ${num(c - b)}, тому x = ${num(x)}.`, `${P([[a, 'x'], [b, '']])} = ${num(c)}`);
+}
+function eqFrac() {
+  let m, n, a, b, c, d, k, A, B, R, L;
+  do {
+    [m, n] = pick([[2, 3], [4, 6], [3, 4], [2, 5], [6, 4], [5, 3]]);
+    L = m * n / gcd(m, n); a = rnd(1, 5); b = rnd(1, 7); c = rnd(1, 3); d = rnd(1, 5); k = rnd(1, 5);
+    A = L / m * a - L / n * c; B = L / m * b + L / n * d; R = L * k;
+  } while (A <= 0 || R === B);
+  const p = L / m, r = L / n;
+  return S('Розв’яжи рівняння з дробами по кроках', `${F(P([[a, 'x'], [b, '']]), m)} − ${F(P([[c, 'x'], [-d, '']]), n)} = ${k}`, [
+    { p: `Який найменший спільний знаменник чисел ${m} і ${n}?`, a: L, e: `На ${L} множимо обидві частини рівняння.` },
+    { p: `Помножили на ${L}: ${p}(${P([[a, 'x'], [b, '']])}) − ${r}(${P([[c, 'x'], [-d, '']])}) = ? Яке число праворуч?`, a: R, e: `Праву частину теж множимо: ${k} · ${L} = ${R}.` },
+    { p: 'Розкрий дужки. Яке рівняння вийшло?', o: [`${P([[p * a, 'x'], [p * b, ''], [-r * c, 'x'], [r * d, '']])} = ${R}`, `${P([[p * a, 'x'], [p * b, ''], [-r * c, 'x'], [-r * d, '']])} = ${R}`, `${P([[p * a, 'x'], [b, ''], [-r * c, 'x'], [d, '']])} = ${R}`, `${P([[p * a, 'x'], [p * b, ''], [-r * c, 'x'], [r * d, '']])} = ${k}`], e: 'Мінус перед дужкою змінює знаки ОБОХ доданків, а множимо кожен із них.' },
+    { p: 'Чому дорівнює x?', a: (R - B) / A, label: frac(R - B, A), e: `${P([[A, 'x'], [B, '']])} = ${R} → ${A === 1 ? '' : A}x = ${num(R - B)} → x = ${frac(R - B, A)}.` }
+  ], 'Алгоритм: спільний знаменник → помножити все → розкрити дужки → x ліворуч, числа праворуч.');
+}
+function eqWord() {
+  const k = pick([1.5, 1.4, 2, 2.5]), x = 10 * rnd(2, 5) + pick([0, 5]), m = rnd(3, 9), third = Math.round((k * x - m) * 10) / 10, total = Math.round((x + k * x + k * x - m) * 10) / 10;
+  const who = pick(['овочів', 'фруктів', 'крупи']), K = num(k);
+  return S(`За три дні продали ${num(total)} кг ${who}. Першого дня — у ${K} раза більше, ніж другого, а третього — на ${m} кг менше, ніж першого. Скільки продали третього дня?`, '', [
+    { p: 'Нехай другого дня продали x. Яке рівняння правильне?', o: [`x + ${K}x + (${K}x − ${m}) = ${num(total)}`, `x + (x + ${K}) + (x + ${K} − ${m}) = ${num(total)}`, `x + ${K}x + (x − ${m}) = ${num(total)}`, `x + ${K}x + (${K}x + ${m}) = ${num(total)}`], e: '«У k разів більше» — множимо. «На m менше, ніж першого» — віднімаємо від першого дня.' },
+    { p: 'Чому дорівнює x (другий день)?', a: x, e: `${num(2 * k + 1)}x = ${num(total + m)}, x = ${num(x)}.` },
+    { p: 'Скільки продали третього дня?', a: third, e: `${K} · ${x} − ${m} = ${num(third)} кг. Не забувай: питають про третій день, а не про x.` }
+  ], 'Меншу невідому величину позначаємо за x.');
+}
+
+/* ---------- 2. Степені ---------- */
+function degRule() {
+  const m = rnd(5, 9), n = rnd(2, 4), v = pick(['a', 'b', 'x', 'y']);
+  return pick([
+    () => CH(`Спрости: ${v}${sup(m)} · ${v}${sup(n)}`, v + sup(m + n), [v + sup(m * n), v + sup(m - n), '2' + v + sup(m + n)], 'При множенні степенів з однаковою основою показники ДОДАЄМО.'),
+    () => CH(`Спрости: ${v}${sup(m)} : ${v}${sup(n)}`, v + sup(m - n), [v + sup(m + n), v + sup(m * n), '1' + v], 'При діленні степенів з однаковою основою показники ВІДНІМАЄМО.'),
+    () => CH(`Спрости: (${v}${sup(m)})${sup(n)}`, v + sup(m * n), [v + sup(m + n), v + sup(m - n), n + v + sup(m)], 'Степінь у степені: показники МНОЖИМО.')
+  ])();
+}
+function degValue() {
+  if (Math.random() < .2) return N(`Обчисли: ${rnd(3, 99)}⁰`, 1, 'Будь-яке число, крім нуля, у нульовому степені дорівнює 1.');
+  const [a, n] = pick([[2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [4, 3], [5, 3], [7, 2], [10, 4]]);
+  return N(`Обчисли: ${a}${sup(n)}`, a ** n, `${a}${sup(n)} = ${Array(n).fill(a).join(' · ')} = ${a ** n}. Це не ${a} · ${n}!`);
+}
+function degFraction() {
+  const [p, q] = pick([[3, 5], [2, 3], [2, 5], [3, 4], [4, 5]]), n = pick([2, 3]);
+  return CH('Обчисли степінь дробу', `${p ** n}/${q ** n}`, [`${p * n}/${q * n}`, `${p ** n}/${q}`, `${p}/${q ** n}`], `Підносимо окремо чисельник і знаменник: ${p}${sup(n)}/${q}${sup(n)} = ${p ** n}/${q ** n}.`, `(${F(p, q)})<sup>${n}</sup>`);
+}
+function degBig() {
+  const base = pick([2, 3, 5]);
+  let m, n, k, r;
+  do { m = rnd(3, 8); n = rnd(2, 4); k = rnd(2, 4); r = m + 2 * n - 3 * k; } while (r < 1 || r > 3);
+  const sq = base * base, cu = sq * base;
+  return S('Обчисли значення дробу по кроках', F(`${base}<sup>${m}</sup> · ${sq}<sup>${n}</sup>`, `${cu}<sup>${k}</sup>`), [
+    { p: `${sq} = ${base}². Отже, ${sq}${sup(n)} = ${base} у якому степені?`, a: 2 * n, e: `(${base}²)${sup(n)} = ${base}${sup(2 * n)}: показники множимо.` },
+    { p: `Чисельник: ${base}${sup(m)} · ${base}${sup(2 * n)}. Який показник?`, a: m + 2 * n, e: 'При множенні показники додаємо.' },
+    { p: `Знаменник: ${cu}${sup(k)} = ${base} у якому степені?`, a: 3 * k, e: `${cu} = ${base}³, тому (${base}³)${sup(k)} = ${base}${sup(3 * k)}.` },
+    { p: 'Поділи й запиши значення дробу (числом).', a: base ** r, e: `${base}${sup(m + 2 * n)} : ${base}${sup(3 * k)} = ${base}${sup(r)} = ${base ** r}.` }
+  ], 'Спочатку зводимо все до однієї основи.');
+}
+
+/* ---------- 3. Многочлени ---------- */
+function polyMono() {
+  const k = rnd(2, 8), a = rnd(2, 6), b = rnd(2, 6), v = pick([['m', 'n'], ['a', 'b'], ['x', 'y']]);
+  return CH(`Який вираз тотожно дорівнює ${k}(${P([[a, v[0]], [-b, v[1]]])})?`, P([[k * a, v[0]], [-k * b, v[1]]]),
+    [P([[k * a, v[0]], [-b, v[1]]]), P([[k + a, v[0]], [-(k + b), v[1]]]), P([[k * a, v[0]], [k * b, v[1]]]), P([[k * a, v[0]], [-(k * b + k), v[1]]])], 'Множник перед дужками множимо на КОЖЕН доданок, зберігаючи знак.');
+}
+function polySum() {
+  const t = () => pick([-1, 1]) * rnd(2, 7), a = [t(), t(), t()], b = [t(), t(), t()], minus = Math.random() < .6;
+  const v = ['x²', 'x', ''], mk = c => P(c.map((x, i) => [x, v[i]]));
+  const s = minus ? -1 : 1;
+  return CH(`Спрости: (${mk(a)}) ${minus ? '−' : '+'} (${mk(b)})`, mk(a.map((x, i) => x + s * b[i])),
+    [mk(a.map((x, i) => x + (i ? 1 : s) * b[i])), mk(a.map((x, i) => x - s * b[i])), mk(a.map((x, i) => x + s * b[i] + (i === 2 ? 2 : 0))), mk(a.map((x, i) => x + s * b[i] + (i === 1 ? 3 : 0)))],
+    minus ? 'Перед дужками «−»: знак КОЖНОГО доданка в дужках змінюється.' : 'Перед дужками «+»: дужки просто опускаємо, потім зводимо подібні.');
+}
+function polyBin() {
+  const t = () => pick([-1, 1]) * rnd(2, 6), a = rnd(1, 4), b = t(), c = rnd(1, 4), d = t(), v = pick(['x', 'y']);
+  return S('Розкрий дужки по кроках', `(${P([[a, v], [b, '']])})(${P([[c, v], [d, '']])})`, [
+    { p: `Який коефіцієнт при ${v}²?`, a: a * c, e: `Перші доданки: ${P([[a, v]])} · ${P([[c, v]])} = ${P([[a * c, v + '²']])}.` },
+    { p: `Який коефіцієнт при ${v} (після зведення подібних)?`, a: a * d + b * c, e: `Перехресні добутки: ${num(a * d)}${v} і ${num(b * c)}${v}, разом ${num(a * d + b * c)}${v}.` },
+    { p: 'Чому дорівнює вільний член (число без змінної)?', a: b * d, e: `(${num(b)}) · (${num(d)}) = ${num(b * d)}. Стеж за знаками!` }
+  ], `Кожен член першої дужки множимо на кожен член другої. Відповідь: ${P([[a * c, v + '²'], [a * d + b * c, v], [b * d, '']])}.`);
+}
+function polyMatch() {
+  const a = rnd(2, 5), p = rnd(2, 5), q = rnd(6, 9);
+  return M('Установи відповідність', [
+    [`${a}y(${a}y − ${p})`, P([[a * a, 'y²'], [-a * p, 'y']])],
+    [`(x − ${q})(x + ${p})`, P([[1, 'x²'], [p - q, 'x'], [-p * q, '']])],
+    [`(${q}y³ + ${p}y) − (${a}y³ − ${p}y)`, P([[q - a, 'y³'], [2 * p, 'y']])],
+    [`(${a}b² − ${p}b) + (${p}b² + ${p}b)`, P([[a + p, 'b²']])]
+  ], 'Розкривай дужки по черзі та зводь подібні доданки.');
+}
+
+/* ---------- 4. Розкладання на множники ---------- */
+function facCommon() {
+  const g = rnd(2, 9); let m, n;
+  do { m = rnd(2, 7); n = rnd(2, 7); } while (gcd(m, n) !== 1);
+  return CH(`Винеси спільний множник: ${g * m}a³b − ${g * n}a²`, `${g}a²(${P([[m, 'ab'], [-n, '']])})`,
+    [`${g}a²(${P([[m, 'ab'], [-n, 'a']])})`, `${g}a³(${P([[m, 'b'], [-n, '']])})`, `${g}a(${P([[m, 'a²b'], [-n, '']])})`],
+    `НСД(${g * m}, ${g * n}) = ${g}, а змінну a беремо з найменшим показником — a². Перевір: розкрий дужки назад.`);
+}
+function facSquares() {
+  const a = rnd(2, 9), k = rnd(1, 5), y = pick(['x', 'y', 'b']), ky = (k === 1 ? '' : k) + y, sq = (k === 1 ? '' : k * k) + y + '²';
+  return CH(`Розклади на множники: ${a * a} − ${sq}`, `(${a} − ${ky})(${a} + ${ky})`,
+    [`(${a} − ${ky})(${a} − ${ky})`, `(${a * a} − ${ky})(${a * a} + ${ky})`, `(${ky} − ${a})(${ky} + ${a})`], `a² − b² = (a − b)(a + b). Тут ${a * a} = ${a}², ${sq} = (${ky})².`);
+}
+function facCalc() {
+  const n = pick([30, 40, 50, 60, 80, 100, 200]), k = rnd(2, 7);
+  return N(`Обчисли зручним способом: (${n} − ${k})(${n} + ${k})`, n * n - k * k, `${n}² − ${k}² = ${n * n} − ${k * k} = ${n * n - k * k}.`);
+}
+function facMatch() {
+  const a = rnd(2, 5), p = rnd(6, 9), q = rnd(2, 5);
+  return M('Установи відповідність між многочленом і його розкладом', [
+    [`${p * p} − ${a * a}x²`, `(${p} − ${a}x)(${p} + ${a}x)`],
+    [`${a * 2}b² − ${a * p * 2}b`, `${a * 2}b(b − ${p})`],
+    [`y² − ${q * q}`, `(y − ${q})(y + ${q})`],
+    [`${a * p}b − ${a}b²`, `${a}b(${p} − b)`]
+  ], 'Або виносимо спільний множник, або застосовуємо різницю квадратів.');
+}
+
+/* ---------- Уроки ---------- */
+const steps = (...a) => `<div data-vis="reveal">${a.map(x => `<div class="st">${x}</div>`).join('')}</div>`;
+VIS.reveal = el => {
+  const list = [...el.children]; let i = 1; list.forEach((x, n) => x.style.display = n ? 'none' : '');
+  if (list.length < 2) return;
+  const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Далі ▼'; el.appendChild(b);
+  b.onclick = () => { list[i++].style.display = ''; if (i >= list.length) b.remove(); };
+};
+
+const L1 = `<p><b>Лінійне рівняння</b>: ax = b. Якщо a ≠ 0, корінь один: x = b : a.</p>
+<p>Переносимо доданок через «=» — міняємо його знак.</p><p><b>Приклад з дробами</b> (натискай «Далі»):</p>` + steps(
+  `${F('3x + 1', 2)} − ${F('x − 4', 3)} = 4`, 'Спільний знаменник чисел 2 і 3 — це <b>6</b>. Множимо на 6 кожен доданок, і число праворуч теж.',
+  '3(3x + 1) − 2(x − 4) = 24', 'Розкриваємо дужки. Увага на мінус: −2 · (−4) = <b>+8</b>.<br>9x + 3 − 2x + 8 = 24', '7x + 11 = 24 → 7x = 13', '<b>x = 13/7</b>')
+  + `<p><b>Задача</b></p>` + steps('У три кошики розклали 54 кг яблук: у перший у 1,5 раза більше, ніж у другий, а в третій — на 6 кг менше, ніж у перший.',
+  'Нехай у другому x кг. Тоді в першому 1,5x, у третьому 1,5x − 6.', 'x + 1,5x + (1,5x − 6) = 54', '4x = 60 → x = 15', 'У третьому: 1,5 · 15 − 6 = <b>16,5 кг</b>.');
+const L2 = `<p><b>Степінь</b> aⁿ — це добуток n множників a. a¹ = a, a⁰ = 1 (a ≠ 0).</p>
+<table><tr><td>aᵐ · aⁿ = aᵐ⁺ⁿ</td><td>показники додаємо</td></tr><tr><td>aᵐ : aⁿ = aᵐ⁻ⁿ</td><td>віднімаємо</td></tr><tr><td>(aᵐ)ⁿ = aᵐⁿ</td><td>множимо</td></tr><tr><td>(ab)ⁿ = aⁿbⁿ</td><td>кожен множник</td></tr><tr><td>(a/b)ⁿ = aⁿ/bⁿ</td><td>чисельник і знаменник</td></tr></table>
+<p><b>Чому додаємо:</b> a³ · a² = (a·a·a) · (a·a) = a⁵.</p><p><b>Приклад</b></p>` + steps(F('2<sup>8</sup> · 8<sup>2</sup>', '4<sup>6</sup>'), 'Зводимо до основи 2: 8 = 2³, 4 = 2².', 'Чисельник: 2⁸ · (2³)² = 2⁸ · 2⁶ = 2¹⁴.', 'Знаменник: (2²)⁶ = 2¹².', '2¹⁴ : 2¹² = 2² = <b>4</b>');
+const L3 = `<p><b>Додавання і віднімання:</b> «+» перед дужками — знаки лишаються, «−» — кожен знак змінюється.</p>
+<p><b>Одночлен на многочлен:</b> a(b + c − d) = ab + ac − ad.</p><p><b>Многочлен на многочлен:</b> (a + b)(c + d) = ac + ad + bc + bd.</p><p><b>Приклад</b></p>` + steps('(4 − 3x)(2x − 5)', '4 · 2x = 8x<br>4 · (−5) = −20', '−3x · 2x = −6x²<br>−3x · (−5) = +15x', '8x − 20 − 6x² + 15x', '<b>−6x² + 23x − 20</b>');
+const L4 = `<p><b>Винесення спільного множника:</b> 1) НСД чисел; 2) змінна з найменшим показником; 3) кожен доданок ділимо на винесене.</p>
+<p><b>Різниця квадратів:</b> a² − b² = (a − b)(a + b).</p><p><b>Приклади</b></p>` + steps('24a³b − 18a²', 'НСД(24, 18) = 6, найменший степінь a — a².', '<b>6a²(4ab − 3)</b>', '25 − 4y² = 5² − (2y)² = <b>(5 − 2y)(5 + 2y)</b>', '(80 − 4)(80 + 4) = 6400 − 16 = <b>6384</b>');
+
+const topic = (id, title, lesson, gens) => ({ id, title, lesson, get qs() { return gens.flatMap(([g, n]) => Array.from({ length: n }, () => g())); } });
+
+/* ---------- Контрольна: завдання з матеріалів (№10 і №12 з виправленнями) ---------- */
+function exam() {
+  const T = (topic, q) => Object.assign(q, { topic });
+  return [
+    T('eq', CH('1. Розв’яжи рівняння 6x = 84', 'x = 14', ['x = 12', 'x = 78', 'x = 504'], 'x = 84 : 6 = 14.')),
+    T('poly', CH('2. Який вираз тотожно дорівнює 6(3m − 4n)?', '18m − 24n', ['9m − 10n', '18m − 4n', '18m + 24n'], '6 · 3m = 18m, 6 · (−4n) = −24n.')),
+    T('deg', CH('3. Обчисли значення степеня', '27/125', ['9/15', '27/5', '3/125'], '3³ = 27, 5³ = 125.', `(${F(3, 5)})<sup>3</sup>`)),
+    T('poly', CH('4. Спрости: (4x³ − 3x² + 6x − 2) + (−x³ + 5x² − 2x + 8)', '3x³ + 2x² + 4x + 6', ['5x³ + 8x² + 8x + 10', '3x³ − 8x² + 4x + 6', '3x³ + 2x² + 8x − 10'], 'Зводимо подібні: 4x³ − x³, −3x² + 5x², 6x − 2x, −2 + 8.')),
+    T('poly', CH('5. Розкрий дужки та спрости: (4 + 5y)(−3 − 2y)', '−10y² − 23y − 12', ['−10y² − 12', '10y² + 23y + 12', '−10y² + 7y − 12'], '−12 − 8y − 15y − 10y².')),
+    T('fac', CH('6. Винеси спільний множник: 28ab − 21b', '7b(4a − 3)', ['7(21ab − 14b)', '7b(4a − 21)', '7a(4b − 3)'], '28ab : 7b = 4a, 21b : 7b = 3.')),
+    T('fac', N('7. Обчисли зручним способом: (200 − 7)(200 + 7)', 39951, '200² − 7² = 40000 − 49 = 39951.')),
+    T('poly', M('8. Установи відповідність', [['(4b² − 6b + 5) + (2b² + 6b − 1)', '6b² + 4'], ['(9y³ + 4y) − (5y³ − 3y)', '4y³ + 7y'], ['3y(4y − 2)', '12y² − 6y'], ['(x − 5)(x + 2)', 'x² − 3x − 10']], 'Розкрий дужки та зведи подібні.')),
+    T('fac', M('9. Установи відповідність', [['25 − 4x²', '(5 − 2x)(5 + 2x)'], ['6b² − 18b', '6b(b − 3)'], ['y² − 9', '(y − 3)(y + 3)'], ['20b − 5b²', '5b(4 − b)']], 'Спільний множник або різниця квадратів.')),
+    T('eq', S('10. Розв’яжи рівняння по кроках', `${F('3x + 5', 4)} − ${F('x − 1', 6)} = 3`, [
+      { p: 'Найменший спільний знаменник 4 і 6?', a: 12, e: 'Множимо все на 12.' },
+      { p: 'Яке рівняння вийде після розкриття дужок?', o: ['9x + 15 − 2x + 2 = 36', '9x + 15 − 2x − 2 = 36', '9x + 5 − 2x + 1 = 36', '9x + 15 − 2x + 2 = 3'], e: '3(3x + 5) − 2(x − 1) = 36.' },
+      { p: 'Чому дорівнює x?', a: 19 / 7, label: '19/7', e: '7x + 17 = 36 → 7x = 19 → x = 19/7 = 2 5/7.' }])),
+    T('deg', N('11. Обчисли значення дробу', 5, '25³ = 5⁶, 125⁴ = 5¹². Отже 5⁷ · 5⁶ : 5¹² = 5.', F('5<sup>7</sup> · 25<sup>3</sup>', '125<sup>4</sup>'))),
+    T('eq', S('12. За три дні продали 96 кг овочів. Першого дня — у 1,4 раза більше, ніж другого, а третього — на 8,5 кг менше, ніж першого. Скільки продали третього дня?', '', [
+      { p: 'x — другий день. Яке рівняння правильне?', o: ['x + 1,4x + (1,4x − 8,5) = 96', 'x + 1,4x + (x − 8,5) = 96', 'x + (x + 1,4) + (x − 8,5) = 96'], e: 'Третій день — на 8,5 менше від першого.' },
+      { p: 'Чому дорівнює x?', a: 27.5, e: '3,8x = 104,5 → x = 27,5.' },
+      { p: 'Скільки кілограмів продали третього дня?', a: 30, e: '1,4 · 27,5 − 8,5 = 30 кг.' }]))
+  ];
+}
+
+SUBJECTS.algebra = {
+  name: 'Алгебра', icon: '📐', color: '#7c3aed', gen: true, exam,
+  topics: [
+    topic('eq', 'Лінійні рівняння та задачі', L1, [[eqSimple, 2], [eqTwo, 3], [eqFrac, 3], [eqWord, 2]]),
+    topic('deg', 'Степінь і його властивості', L2, [[degRule, 4], [degValue, 3], [degFraction, 1], [degBig, 2]]),
+    topic('poly', 'Многочлени та дії над ними', L3, [[polyMono, 3], [polySum, 3], [polyBin, 3], [polyMatch, 1]]),
+    topic('fac', 'Розкладання на множники', L4, [[facCommon, 3], [facSquares, 4], [facCalc, 2], [facMatch, 1]])
+  ]
+};
+})();
 
 home();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js");</script></body></html>
